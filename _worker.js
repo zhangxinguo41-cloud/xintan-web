@@ -1,0 +1,142 @@
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      return handleApi(request, env, url);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+async function readList(env) {
+  if (!env.MESSAGES_KV) return [];
+  const raw = await env.MESSAGES_KV.get('messages');
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch { return []; }
+}
+
+async function saveList(env, list) {
+  await env.MESSAGES_KV.put('messages', JSON.stringify(list.slice(0, 500)));
+}
+
+const BAD_RE = /(https?:\/\/|www\.|\.(?:com|cn|net|org|top|xyz|vip|cc|me|tv|link)\b|t\.me|telegram|\btg\b|qq|扣扣|微信|vx|v信|weixin|\bwx\b|加我|加群|群号|二维码|扫码|私聊|代下|有偿|付费|\b[1-9]\d{4,11}\b)/i;
+
+async function handleApi(request, env, url) {
+  if (!env.MESSAGES_KV) {
+    return json({ ok: false, error: '留言板未配置：请在 Cloudflare Pages 绑定 KV 变量 MESSAGES_KV' }, 500);
+  }
+
+  if (url.pathname === '/api/messages' && request.method === 'GET') {
+    const list = await readList(env);
+    const approved = list
+      .filter(m => m.status === 'approved')
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+    const demandMap = {};
+    approved.forEach(m => {
+      if (m.type === '求资源' && m.game) {
+        const key = m.game.trim();
+        if (key) demandMap[key] = (demandMap[key] || 0) + 1;
+      }
+    });
+
+    const demands = Object.entries(demandMap)
+      .filter(([, count]) => count >= 3)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count }));
+
+    const latestTimeTs = approved.length ? approved[0].ts : null;
+
+    return json({ ok: true, messages: approved, demands, latestTimeTs });
+  }
+
+  if (url.pathname === '/api/messages' && request.method === 'POST') {
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: false, error: '请求格式错误' }, 400); }
+
+    const type = body.type === '求资源' ? '求资源' : '留言';
+    const game = (body.game || '').trim().slice(0, 50);
+    const nickname = (body.nickname || '').trim().slice(0, 20) || '匿名';
+    const content = (body.content || '').trim().slice(0, 300);
+
+    if (!content) return json({ ok: false, error: '请填写内容' }, 400);
+    if (type === '求资源' && !game) return json({ ok: false, error: '请填写游戏名称' }, 400);
+
+    const allText = `${nickname}\n${game}\n${content}`;
+    if (BAD_RE.test(allText)) {
+      return json({ ok: false, error: '包含广告、链接、QQ 或微信号，已被自动拦截' }, 400);
+    }
+
+    const list = await readList(env);
+    list.unshift({
+      id: crypto.randomUUID(),
+      type,
+      game: type === '求资源' ? game : '',
+      nickname,
+      content,
+      reply: '',
+      status: 'pending',
+      ts: Date.now()
+    });
+    await saveList(env, list);
+    return json({ ok: true });
+  }
+
+  if (url.pathname === '/api/admin' && request.method === 'POST') {
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: false, error: '请求格式错误' }, 400); }
+
+    const pwd = env.ADMIN_PASSWORD || 'xintan888';
+    if (body.password !== pwd) return json({ ok: false, error: '密码错误' }, 401);
+
+    const list = await readList(env);
+    const action = body.action;
+
+    if (action === 'list_pending') {
+      const pending = list
+        .filter(m => m.status === 'pending')
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      return json({ ok: true, pending });
+    }
+
+    if (action === 'approve') {
+      const item = list.find(m => m.id === body.id);
+      if (!item) return json({ ok: false, error: '找不到该留言' }, 404);
+      item.status = 'approved';
+      item.reply = (body.reply || '').trim().slice(0, 200);
+      item.ts = Date.now();
+      await saveList(env, list);
+      return json({ ok: true });
+    }
+
+    if (action === 'reject') {
+      const idx = list.findIndex(m => m.id === body.id);
+      if (idx === -1) return json({ ok: false, error: '找不到该留言' }, 404);
+      list.splice(idx, 1);
+      await saveList(env, list);
+      return json({ ok: true });
+    }
+
+    if (action === 'update_reply') {
+      const item = list.find(m => m.id === body.id);
+      if (!item) return json({ ok: false, error: '找不到该留言' }, 404);
+      item.reply = (body.reply || '').trim().slice(0, 200);
+      await saveList(env, list);
+      return json({ ok: true });
+    }
+
+    return json({ ok: false, error: '未知操作' }, 400);
+  }
+
+  return json({ ok: false, error: '接口不存在' }, 404);
+}
