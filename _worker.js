@@ -30,10 +30,17 @@ async function saveList(env, list) {
 }
 
 const BAD_RE = /(https?:\/\/|www\.|\.(?:com|cn|net|org|top|xyz|vip|cc|me|tv|link)\b|t\.me|telegram|\btg\b|qq|扣扣|微信|vx|v信|weixin|\bwx\b|加我|加群|群号|二维码|扫码|私聊|代下|有偿|付费|\b[1-9]\d{4,11}\b)/i;
+const DEFAULT_NOTICE = '欢迎━(*｀∀´*)ノ亻!';
 
 async function handleApi(request, env, url) {
   if (!env.MESSAGES_KV) {
     return json({ ok: false, error: '留言板未配置：请在 Cloudflare Pages 绑定 KV 变量 MESSAGES_KV' }, 500);
+  }
+
+  // 网盘板块置顶公告（可后台改）
+  if (url.pathname === '/api/notice' && request.method === 'GET') {
+    const notice = (await env.MESSAGES_KV.get('notice')) || DEFAULT_NOTICE;
+    return json({ ok: true, notice });
   }
 
   // 获取公开留言、求资源统计、最新留言时间
@@ -51,7 +58,7 @@ async function handleApi(request, env, url) {
       }
     });
 
-    // 不再限制 3 人以上，1 人求也展示
+    // 1 人求也展示，按人数从多到少排
     const demands = Object.entries(demandMap)
       .sort((a, b) => b[1] - a[1])
       .map(([name, count]) => ({ name, count }));
@@ -114,7 +121,14 @@ async function handleApi(request, env, url) {
         .filter(m => m.status === 'approved')
         .sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-      return json({ ok: true, pending, approved });
+      const notice = (await env.MESSAGES_KV.get('notice')) || DEFAULT_NOTICE;
+      return json({ ok: true, pending, approved, notice });
+    }
+
+    if (action === 'update_notice') {
+      const notice = (body.notice || '').trim().slice(0, 200) || DEFAULT_NOTICE;
+      await env.MESSAGES_KV.put('notice', notice);
+      return json({ ok: true, notice });
     }
 
     if (action === 'approve') {

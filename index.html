@@ -31,6 +31,13 @@
         .card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
         .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 2px solid #e5e7eb; color: #111827; }
 
+        /* 网盘板块顶部置顶公告 */
+        .pin-notice-card { padding: 1rem 1.25rem; margin-bottom: 1rem; }
+        .pin-notice { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.92rem; color: #92400e; line-height: 1.6; }
+        .pin-badge { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; padding: 3px 10px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+        .pin-content { word-break: break-word; }
+        .pin-content a { color: #2563eb; font-weight: 700; text-decoration: underline; }
+
         .cloud-btn { display: flex; justify-content: center; align-items: center; width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 12px; color: white; font-weight: bold; font-size: 1rem; border: none; cursor: pointer; transition: transform 0.2s, filter 0.2s; }
         .cloud-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
         .btn-xunlei { background: linear-gradient(90deg, #38bdf8, #2563eb); }
@@ -213,6 +220,13 @@
 
     <!-- 1. 网盘资源 -->
     <div id="cloud" class="panel active">
+        <div class="card pin-notice-card">
+            <div class="pin-notice">
+                <span class="pin-badge">📌 置顶公告</span>
+                <span class="pin-content" id="pinNoticeText">欢迎━(*｀∀´*)ノ亻!</span>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-title">🐺 贪狼资源</div>
             <button class="cloud-btn btn-baidu" data-url="https://pan.baidu.com/s/1RKw_9_1GnBmOF6kjoXxzkg?pwd=kbz9">💡 百度网盘</button>
@@ -251,9 +265,17 @@
                     <button class="admin-btn" onclick="loadPending()">刷新</button>
                 </div>
                 <div id="pendingList"></div>
+
                 <hr style="border-color:#334155; margin:18px 0;">
                 <strong>已展示留言管理（可删除）</strong>
                 <div id="approvedAdminList" style="margin-top:10px;"></div>
+
+                <hr style="border-color:#334155; margin:18px 0;">
+                <strong>📌 置顶公告管理（网盘板块）</strong>
+                <div style="margin-top:10px;">
+                    <textarea id="adminNoticeInput" class="admin-input" rows="2" placeholder="输入置顶公告内容"></textarea>
+                    <button class="admin-btn" onclick="saveAdminNotice()">保存公告</button>
+                </div>
             </div>
         </div>
 
@@ -488,6 +510,7 @@
         btnElement.classList.add('active');
         document.getElementById('floatReward').style.display = tabId === 'reward' ? 'none' : 'flex';
         if (tabId === 'social') loadBoard();
+        if (tabId === 'cloud') loadNotice();
     }
 
     function copyText(text) {
@@ -600,6 +623,7 @@
         }
 
         loadBoard();
+        loadNotice();
         if (new URLSearchParams(location.search).get('admin') === '1') {
             showAdminLogin();
         }
@@ -609,6 +633,16 @@
             }
         }, 20000);
     });
+
+    async function loadNotice() {
+        try {
+            const res = await fetch('/api/notice?t=' + Date.now());
+            const data = await res.json();
+            if (data.ok && data.notice) {
+                document.getElementById('pinNoticeText').innerText = data.notice;
+            }
+        } catch (e) {}
+    }
 
     function parseCSV(text) {
         if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
@@ -986,6 +1020,7 @@
             }
             document.getElementById('adminLoginBox').style.display = 'none';
             document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminNoticeInput').value = data.notice || '';
             renderPending(data.pending || [], data.approved || []);
         } catch (e) {
             alert('连接后台失败');
@@ -1002,6 +1037,7 @@
             });
             const data = await res.json();
             if (!data.ok) return alert(data.error || '加载失败');
+            document.getElementById('adminNoticeInput').value = data.notice || '';
             renderPending(data.pending || [], data.approved || []);
         } catch (e) {
             alert('加载待审核列表失败');
@@ -1079,6 +1115,19 @@
         if (!data.ok) return alert(data.error || '删除失败');
         await loadPending();
         await loadBoard(true);
+    }
+
+    async function saveAdminNotice() {
+        const notice = document.getElementById('adminNoticeInput').value.trim();
+        const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: adminPassword, action: 'update_notice', notice })
+        });
+        const data = await res.json();
+        if (!data.ok) return alert(data.error || '保存失败');
+        document.getElementById('pinNoticeText').innerText = data.notice || notice || '欢迎━(*｀∀´*)ノ亻!';
+        showToast('✅ 公告已保存');
     }
 </script>
 
