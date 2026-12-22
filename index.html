@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>贪狼游戏合集</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            background-attachment: fixed;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 1.5rem 1rem 5rem 1rem;
+            color: #333; min-height: 100vh;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 1.5rem; }
+        .header h1 { font-size: 2.2rem; font-weight: 800; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.2); margin-bottom: 0.5rem; }
+        .header .subtitle { font-size: 0.95rem; color: rgba(255,255,255,0.85); letter-spacing: 1px; margin-bottom: 1rem; }
+        .header-tags { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .header-tags span { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: white; font-size: 0.8rem; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 4px; backdrop-filter: blur(5px); }
+
+        .nav-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; position: sticky; top: 10px; z-index: 100; }
+        .nav-bar button { background: rgba(255,255,255,0.9); color: #4b5563; font-weight: 600; padding: 10px 20px; border-radius: 30px; font-size: 0.9rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s; border: none; cursor: pointer; }
+        .nav-bar button.active { background: #3b82f6; color: white; box-shadow: 0 4px 15px rgba(59,130,246,0.4); }
+
+        .panel { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 2px solid #e5e7eb; color: #111827; }
+
+        .cloud-btn { display: flex; justify-content: center; align-items: center; width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 12px; color: white; font-weight: bold; font-size: 1rem; border: none; cursor: pointer; transition: transform 0.2s, filter 0.2s; }
+        .cloud-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+        .btn-xunlei { background: linear-gradient(90deg, #38bdf8, #2563eb); }
+        .btn-uc { background: linear-gradient(90deg, #fb923c, #ea580c); }
+        .btn-baidu { background: linear-gradient(90deg, #f87171, #dc2626); }
+        .info-box { background: #f9fafb; border-radius: 12px; padding: 14px 12px; font-size: 0.85rem; color: #4b5563; text-align: center; border: 1px dashed #d1d5db; margin-bottom: 1.5rem; line-height: 1.8; }
+        .pwd { color: #ea580c; font-family: monospace; font-size: 0.95rem; font-weight: bold; cursor: pointer; padding: 4px 8px; background: #ffedd5; border-radius: 6px; transition: 0.2s; display: inline-block; margin: 2px 4px; }
+        .pwd:hover { background: #fed7aa; transform: scale(1.02); }
+        .pwd:active { transform: scale(0.95); }
+
+        .social-tip { background: #e8f4fd; border-radius: 12px; padding: 10px; margin-bottom: 15px; text-align: center; font-size: 0.85rem; color: #0066cc; border: 1px solid #bae6fd; }
+        .social-row { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #f9fafb; border-radius: 12px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+        .social-btn { background: #e0e7ff; color: #4338ca; text-decoration: none; font-size: 0.85rem; padding: 8px 14px; border-radius: 20px; font-weight: bold; }
+
+        .desc-text { font-size: 0.85rem; color: #6b7280; margin-bottom: 15px; line-height: 1.6; }
+        .top-tools { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .update-time { font-size: 0.8rem; color: #9ca3af; background: #f3f4f6; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+
+        .search-container { position: relative; margin-bottom: 15px; }
+        .search-box { width: 100%; padding: 12px 40px 12px 15px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 0.95rem; outline: none; transition: 0.2s; }
+        .search-box:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        .clear-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: #d1d5db; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; display: none; justify-content: center; align-items: center; cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.2s; }
+        .clear-btn:hover { background: #9ca3af; }
+
+        .filter-row { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+        .filter-label { font-size: 0.85rem; color: #6b7280; margin-right: 5px; font-weight: bold; }
+        .filter-btn { background: #f3f4f6; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; color: #4b5563; transition: 0.2s; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+        .filter-btn:hover { background: #e5e7eb; }
+        .filter-btn.active { background: #3b82f6; color: white; box-shadow: 0 4px 10px rgba(59,130,246,0.3); }
+        .filter-btn.active.letter-btn { background: #8b5cf6; box-shadow: 0 4px 10px rgba(139,92,246,0.3); }
+        .count-badge { background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
+        .filter-btn.active .count-badge { background: rgba(255,255,255,0.25); color: white; }
+
+        .list-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #6b7280; margin-bottom: 10px; }
+        .sort-btn { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; display: flex; align-items: center; gap: 4px; }
+        .sort-btn:hover { background: #dbeafe; }
+
+        .game-list { list-style: none; }
+        .game-item { padding: 12px; border-bottom: 1px solid #f3f4f6; display: flex; flex-direction: column; gap: 4px; }
+        .game-item:hover { background: #f9fafb; }
+        .game-id { color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-block; width: fit-content; transition: 0.2s; }
+        .game-id:hover { background: #dbeafe; }
+        .game-id:active { transform: scale(0.95); }
+        .game-name { font-weight: bold; color: #111827; font-size: 1rem; line-height: 1.5; word-break: break-word; }
+        .game-ver { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
+        .empty-tip { text-align: center; color: #9ca3af; padding: 2rem 0; font-size: 0.9rem; }
+
+        .pagination { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 25px; padding-top: 20px; border-top: 1px dashed #e5e7eb; }
+        .page-buttons-row { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .page-btn { background: white; border: 1px solid #e5e7eb; color: #4b5563; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; display: flex; justify-content: center; align-items: center; transition: 0.2s; outline: none; }
+        .page-btn.nav-btn { padding: 0 12px; color: #6b7280; }
+        .page-btn:hover:not(:disabled) { background: #f3f4f6; color: #3b82f6; border-color: #3b82f6; }
+        .page-btn.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #f9fafb; }
+        .page-ellipsis { color: #9ca3af; padding: 0 4px; letter-spacing: 2px; }
+        .page-summary { font-size: 0.75rem; color: #9ca3af; }
+
+        .reward-card { background: linear-gradient(180deg, #ecfdf5, #d1fae5); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; border: 1px solid #a7f3d0; }
+        .reward-img-box { background: white; padding: 10px; border-radius: 16px; display: inline-block; margin-top: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #10b981; }
+        .reward-img-box img { width: 220px; display: block; border-radius: 8px; cursor: pointer; }
+
+        .float-qr-top { position: fixed; top: 15px; right: 15px; background: white; border-radius: 12px; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+        .float-qr-top:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        .float-qr-top img { width: 80px; height: 80px; border-radius: 6px; display: block; }
+        .float-qr-top span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+
+        .float-reward-bottom { position: fixed; bottom: 20px; right: 20px; background: white; border-radius: 12px; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+        .float-reward-bottom:hover { transform: translateY(-3px); }
+        .float-reward-bottom img { width: 60px; height: 60px; border-radius: 6px; }
+        .float-reward-bottom span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 10000; }
+        .modal-box { background: white; padding: 20px; border-radius: 20px; text-align: center; max-width: 90%; }
+        .modal-box img { width: 250px; height: 250px; display: block; margin: 0 auto; }
+
+        .footer { text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.8); margin-top: 2rem; }
+
+        .step-item { display: flex; gap: 15px; margin-bottom: 15px; }
+        .step-num { background: #8b5cf6; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.9rem; flex-shrink: 0; margin-top: 2px; }
+        .step-text { font-size: 0.95rem; color: #374151; line-height: 1.6; }
+        .step-text strong { color: #111827; }
+
+        .pwd-box { background: #fefce8; border-left: 4px solid #facc15; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .pwd-title { font-family: monospace; font-size: 1.1rem; font-weight: bold; color: #1f2937; display: flex; align-items: center; justify-content: space-between; }
+        .copy-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: #4b5563; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .copy-btn:hover { background: #e5e7eb; color: #111827; }
+        .pwd-note { font-size: 0.8rem; color: #6b7280; margin-top: 8px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        .sub-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; }
+        .sub-card h4 { font-size: 0.95rem; color: #111827; margin-bottom: 4px; }
+        .sub-card p { font-size: 0.8rem; color: #6b7280; }
+        .tag { background: #e0e7ff; color: #4338ca; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin-left: 5px; }
+
+        .info-tip { background: #eff6ff; color: #1d4ed8; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 15px; border-left: 4px solid #3b82f6; line-height: 1.5; }
+
+        .accordion { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+        .acc-header { background: #f9fafb; padding: 12px 15px; font-weight: bold; font-size: 0.95rem; color: #374151; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; transition: background 0.2s; }
+        .acc-header:hover { background: #f3f4f6; }
+        .acc-header::after { content: '▼'; font-size: 0.8rem; color: #9ca3af; transition: transform 0.3s; }
+        .accordion.open .acc-header::after { transform: rotate(180deg); }
+        .acc-content { padding: 0 15px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background: white; }
+        .accordion.open .acc-content { padding: 15px; max-height: 1000px; border-top: 1px solid #e5e7eb; }
+
+        .code-block { background: #1f2937; color: #f3f4f6; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; margin: 10px 0; line-height: 1.5; word-break: break-all; }
+        .code-block .correct { color: #10b981; }
+        .code-block .error { color: #ef4444; }
+        .text-danger { color: #dc2626; font-weight: bold; font-size: 0.85rem; margin-top: 5px; }
+
+        .last-time { font-size: 0.75rem; color: #6b7280; font-weight: normal; background: #f3f4f6; padding: 4px 10px; border-radius: 20px; }
+        .quick-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .tag-btn { background: #f3f4f6; color: #4b5563; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; border: none; transition: 0.2s; }
+        .tag-btn:hover { background: #e5e7eb; }
+
+        .form-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .form-tab { background: white; border: 1px solid #e5e7eb; padding: 8px 20px; border-radius: 30px; cursor: pointer; font-weight: bold; color: #6b7280; transition: 0.2s; }
+        .form-tab.active { background: #8b5cf6; color: white; border-color: #8b5cf6; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; color: #6b7280; margin-bottom: 8px; }
+        .form-control { width: 100%; padding: 12px 15px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; outline: none; }
+        textarea.form-control { min-height: 100px; resize: vertical; }
+        .submit-btn { background: linear-gradient(90deg, #8b5cf6, #6d28d9); color: white; border: none; padding: 10px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .warning-text { font-size: 0.75rem; color: #ef4444; margin-top: 10px; }
+
+        .demand-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .demand-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; color: #475569; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+        .demand-count { background: #eff6ff; color: #2563eb; padding: 2px 6px; border-radius: 6px; font-size: 0.75rem; }
+
+        .message-item { padding: 15px 0; border-bottom: 1px dashed #e5e7eb; }
+        .message-item:last-child { border-bottom: none; }
+        .msg-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.8rem; }
+        .msg-badge { background: #ffedd5; color: #ea580c; padding: 2px 8px; border-radius: 6px; font-weight: bold; }
+        .msg-badge.normal { background: #e0e7ff; color: #4338ca; }
+        .msg-name { font-weight: bold; color: #374151; }
+        .msg-time { color: #9ca3af; }
+        .msg-content { font-size: 0.95rem; color: #1f2937; line-height: 1.6; }
+        .reply-box { background: #f0f9ff; border-left: 3px solid #38bdf8; padding: 10px 15px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #0369a1; margin-top: 10px; }
+        .reply-box strong { color: #0284c7; }
+
+        #adminConsole { display: none; background: #1e293b; color: white; padding: 1.5rem; border-radius: 20px; margin-bottom: 1.5rem; }
+        #adminConsole h3 { color: #f87171; margin-bottom: 15px; }
+        .admin-input { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: none; font-family: inherit; }
+        .admin-btn { background: #10b981; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 8px; }
+        .admin-btn.reject { background: #ef4444; }
+        .admin-pending-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.6; }
+        .admin-reply-input { width: 100%; padding: 8px; margin-top: 8px; border-radius: 6px; border: none; font-size: 0.85rem; }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.8rem; }
+            .float-qr-top { top: 10px; right: 10px; padding: 4px; }
+            .float-qr-top img { width: 60px; height: 60px; }
+            .float-reward-bottom img { width: 50px; height: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🐺贪狼合集</h1>
+        <p class="subtitle">精品游戏资源 · 专注汉化去码</p>
+        <div class="header-tags">
+            <span id="headerCount">📚 收录 -- 款</span>
+            <span id="headerDate">🗓 更新 加载中...</span>
+            <span>✅ 持续整理中</span>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="active" onclick="switchTab('cloud', this)">☁️ 网盘资源</button>
+        <button onclick="switchTab('social', this)">💬 社群关注</button>
+        <button onclick="switchTab('games', this)">📚 游戏目录</button>
+        <button onclick="switchTab('tutorial', this)">🚀 使用教程</button>
+        <button onclick="switchTab('reward', this)">☕ 支持作者</button>
+    </div>
+
+    <div id="cloud" class="panel active">
+        <div class="card">
+            <div class="card-title">🐺 贪狼资源</div>
+            <button class="cloud-btn btn-baidu" data-url="https://pan.baidu.com/s/1RKw_9_1GnBmOF6kjoXxzkg?pwd=kbz9">💡 百度网盘</button>
+            <button class="cloud-btn btn-xunlei" data-url="https://pan.xunlei.com/s/VP1L4NJ1fvwnhHmCGFB8DTo0A1?pwd=z6w3">⚡ 迅雷云盘</button>
+            <button class="cloud-btn btn-uc" data-url="https://drive.uc.cn/s/c232cbff685c4?public=1">🚀 UC云盘</button>
+            <div class="info-box">
+                提取码：百度 <span class="pwd" onclick="copyText('kbz9')">kbz9</span> | 迅雷 <span class="pwd" onclick="copyText('z6w3')">z6w3</span><br>
+                解压码：<span class="pwd" onclick="copyText('sp-fdc2dfc1zxg')">sp-fdc2dfc1zxg</span>
+            </div>
+
+            <div class="card-title" style="margin-top: 1.5rem; border-bottom: none; border-top: 2px solid #e5e7eb; padding-top: 1.5rem;">⭐ 其他大佬资源</div>
+            <button class="cloud-btn btn-baidu" data-url="https://pan.baidu.com/s/1TI5Q6VfRNSww_AqtHZ2TqQ?pwd=qtga">💡 百度网盘</button>
+            <button class="cloud-btn btn-xunlei" data-url="https://pan.xunlei.com/s/VOtvvU82406oAVM43Kx9cbKDA1?pwd=d8pr#">⚡ 迅雷云盘</button>
+            <button class="cloud-btn btn-uc" data-url="https://drive.uc.cn/s/d27568500ed54?public=1">🚀 UC云盘</button>
+            <div class="info-box" style="margin-bottom: 0;">
+                提取码：百度 <span class="pwd" onclick="copyText('qtga')">qtga</span> | 迅雷 <span class="pwd" onclick="copyText('d8pr')">d8pr</span><br>
+                解压码：<br>
+                主密码 <span class="pwd" onclick="copyText('ytdhblkfcdhxla')">ytdhblkfcdhxla</span><br>
+                副密码 <span class="pwd" onclick="copyText('zsmldzgswszddf')">zsmldzgswszddf</span><br>
+                磁力密码 <span class="pwd" onclick="copyText('fapforfun')">fapforfun</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="social" class="panel">
+        <div id="adminConsole">
+            <h3>🔒 站长审核后台</h3>
+            <div id="adminLoginBox">
+                <input type="password" id="adminPwdInput" class="admin-input" placeholder="输入站长密码">
+                <button class="admin-btn" onclick="adminLogin()">登录后台</button>
+            </div>
+            <div id="adminPanel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <strong>待审核留言</strong>
+                    <button class="admin-btn" onclick="loadPending()">刷新</button>
+                </div>
+                <div id="pendingList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title" style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;">
+                📱 社群 & 关注
+                <span style="font-size: 0.85rem; color: #6b7280; font-weight: normal;">(想留言或者求资源，请加入以下联系方式。)</span>
+            </div>
+            <div class="social-tip">⭐提示：加入社群可第一时间获取最新资源与更新通知</div>
+            <div class="social-row"><span>✈️ 纸飞机 Telegram（需VPN）</span><a href="https://t.me/+KKo21GtyTSozYzM1" target="_blank" class="social-btn">点击加入 →</a></div>
+            <div class="social-row"><span>🐧 QQ社区频道</span><a href="https://pd.qq.com/s/a1vjiq7qn" target="_blank" class="social-btn">进入频道 →</a></div>
+            <div class="social-row"><span>👥 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
+            <div class="social-row"><span>📺 哔哩哔哩账号 (封禁中)</span><a href="https://space.bilibili.com/24511879" target="_blank" class="social-btn">访问空间 →</a></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title" id="boardTitle" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; cursor:pointer;">
+                <span>💬 留言板 &amp; 求资源</span>
+                <span class="last-time" id="lastTimeDisplay">最新留言：加载中...</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #4b5563; line-height: 1.6; margin-bottom: 15px;">
+                解压失败、密码不对、想找某个游戏 —— 都可以在这里说。我看到了会回复，别人也能少走弯路。
+            </p>
+            <div class="quick-tags">
+                <button class="tag-btn" onclick="jumpToTutorial('tut-password')">🔑 解压密码是什么</button>
+                <button class="tag-btn" onclick="jumpToTutorial('tut-fail')">🗜 解压失败怎么办</button>
+                <button class="tag-btn" onclick="jumpToTutorial('tut-emulator')">📱 手机用什么模拟器</button>
+                <button class="tag-btn" onclick="jumpToTutorial('tut-seq')">🧩 序号怎么看</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">✍️ 说点什么</div>
+            <div class="form-tabs">
+                <button class="form-tab active" id="tabMsg" onclick="switchForm('msg', this)">💬 留言</button>
+                <button class="form-tab" id="tabReq" onclick="switchForm('req', this)">🔍 求资源</button>
+            </div>
+            <form id="boardForm" onsubmit="submitMessage(event)">
+                <div class="form-group" id="gameNameGroup" style="display: none;">
+                    <label>游戏名称（最好是原名）</label>
+                    <input type="text" class="form-control" id="gameNameInput" placeholder="例如：Summer Room 8 / 8号房间">
+                </div>
+                <div class="form-group">
+                    <label>昵称（不填就是匿名）</label>
+                    <input type="text" class="form-control" id="nicknameInput" placeholder="随便起一个">
+                </div>
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea class="form-control" id="contentInput" maxlength="300" placeholder="说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">发送</button>
+                <div class="warning-text">🚫 不要发链接、QQ 号、微信号 —— 会自动被拦截。</div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🔥 大家都在求</div>
+            <div class="demand-list" id="demandList"><span style="font-size:0.85rem;color:#9ca3af;">加载中...</span></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">💬 最新留言</div>
+            <div id="messageList"><div style="text-align:center; color:#9ca3af; padding:20px 0;">加载中...</div></div>
+            <div class="pagination" id="msgPagination" style="display:none;">
+                <div class="page-buttons-row" id="msgPageButtons"></div>
+                <div class="page-summary" id="msgPageSummary"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="games" class="panel">
+        <div class="card">
+            <div class="card-title" style="margin-top: 0;">📚 游戏目录检索</div>
+            <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。<br>更全更详细的目录，请去网盘上下载。</p>
+            <div class="top-tools">
+                <span class="update-time" id="updateTime">数据更新于：加载中...</span>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜索游戏名、序号、版本号...">
+                <button class="clear-btn" id="clearSearch" title="清空搜索">×</button>
+            </div>
+            <div class="filter-row" id="categoryTags"></div>
+            <div class="filter-row" id="letterTags" style="background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px dashed #e2e8f0; margin-bottom: 15px;">
+                <span class="filter-label">编号：</span>
+            </div>
+            <div class="list-header">
+                <span id="totalCount">共 0 款游戏</span>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-size: 0.75rem; color:#9ca3af;">点击序号可复制</span>
+                    <button class="sort-btn" id="sortBtn">⇅ 正序</button>
+                </div>
+            </div>
+            <ul class="game-list" id="gameList"></ul>
+            <div class="pagination" id="pagination" style="display: none;">
+                <div class="page-buttons-row" id="pageButtonsRow"></div>
+                <div class="page-summary" id="pageSummary"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tutorial" class="panel">
+        <div class="card">
+            <div class="card-title">🚀 两步拿到游戏</div>
+            <div class="step-item"><div class="step-num">1</div><div class="step-text">打开 <strong>「网盘资源」</strong>，按序号把这个序号文件夹里的 <strong>所有分卷</strong> 一起保存、下载，解压即可玩。</div></div>
+            <div class="step-item"><div class="step-num">2</div><div class="step-text">进入网盘里的 <strong>【游戏目录合集】</strong>，按 <strong>序号</strong> 找到想玩的游戏。<br>找不到就往下翻到该文件夹最底部。</div></div>
+        </div>
+
+        <div class="card" id="tut-password">
+            <div class="card-title">🔐 解压密码 &amp; 解压软件</div>
+            <p style="font-size:0.85rem;color:#4b5563;margin-bottom:15px;text-align:center;">全站压缩包统一用下面密码。点「复制」直接复制，别手打。</p>
+            <div class="pwd-box">
+                <div class="pwd-title">sp-fdc2dfc1zxg <button class="copy-btn" onclick="copyText('sp-fdc2dfc1zxg')">复制</button></div>
+                <div class="pwd-note">解压码 · 贪狼资源主密码</div>
+            </div>
+            <h4 style="font-size:1rem;margin:20px 0 10px 0;color:#111827;">推荐解压软件</h4>
+            <div class="grid-2">
+                <div class="sub-card"><h4>电脑 · Bandizip</h4><p>免费，百度搜就能下；我的云盘里也放了安装包。</p></div>
+                <div class="sub-card"><h4>安卓 · ZArchiver Pro</h4><p>免费，应用商店或百度搜；云盘里也有。</p></div>
+            </div>
+            <div class="info-tip" style="margin-top:15px;">解压前先确认：所有分卷都在 <strong>同一个文件夹</strong> 里，且文件名前缀一致。</div>
+        </div>
+
+        <div class="card" id="tut-fail">
+            <div class="card-title">🧩 解压失败排查</div>
+            <div class="accordion" id="acc1">
+                <div class="acc-header">① 提示「缺少分卷 / 无法解压」</div>
+                <div class="acc-content">
+                    <p style="font-size:0.9rem;color:#4b5563;margin-bottom:10px;">分卷压缩包必须 <strong>全部下载</strong>：001、002、003... 少一个都解不开。</p>
+                    <div class="code-block">正确：6.001 + 6.002 + 6.003 + 6.004 + ……</div>
+                    <div class="text-danger">最常见原因：只下了 001，没下 002、003。</div>
+                </div>
+            </div>
+            <div class="accordion" id="acc2">
+                <div class="acc-header">② 提示「压缩包已损坏 / 操作出错」</div>
+                <div class="acc-content">
+                    <p style="font-size:0.9rem;color:#4b5563;margin-bottom:10px;">多半是浏览器下载时给文件名加了 (1) (2) 之类的后缀，导致分卷对不上号。</p>
+                    <div class="code-block"><span class="correct">✅ 正确：6.001 / 6.002 / 6.003</span><br><span class="error">❌ 错误：6(1).002 / 6(2).003</span></div>
+                    <p style="font-size:0.9rem;color:#4b5563;">把这一组文件重命名成 <strong>同一个前缀</strong>，后缀保持 001 / 002 / 003 连续，再解压。</p>
+                </div>
+            </div>
+            <div class="accordion" id="acc3">
+                <div class="acc-header">③ 提示「密码错误」</div>
+                <div class="acc-content">
+                    <p style="font-size:0.9rem;color:#4b5563;margin-bottom:10px;">用 <strong>复制粘贴</strong>，不要手打（l 和 1、0 和 O 很容易看错）。</p>
+                    <p style="font-size:0.9rem;color:#4b5563;">复制时注意别多带空格或换行。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="tut-emulator">
+            <div class="card-title">📱 手机玩电脑游戏（模拟器）</div>
+            <p style="font-size:0.85rem;color:#4b5563;margin-bottom:15px;text-align:center;">想在手机上跑电脑游戏，可以用下面的模拟器。安装包都在我的云盘里，具体设置教程百度搜名字即可。</p>
+            <div class="grid-3">
+                <div class="sub-card"><h4>Winlator</h4><p>电脑 32 / 64 位游戏</p></div>
+                <div class="sub-card"><h4>Mobox</h4><p>电脑 32 / 64 位游戏</p></div>
+                <div class="sub-card"><h4>Mobox Edge</h4><p>电脑 32 / 64 位游戏</p></div>
+                <div class="sub-card"><h4>ExaGear</h4><p>电脑 32 位游戏</p></div>
+                <div class="sub-card"><h4>MTool <span class="tag">可挂汉化</span></h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>AopAop <span class="tag">可挂汉化</span></h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>JoiPlay</h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>Maldives</h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>Tyranor</h4><p>RPG / galgame</p></div>
+                <div class="sub-card"><h4>吉里吉里2 (Kirikiroid2)</h4><p>ADV / galgame</p></div>
+            </div>
+            <div class="info-tip">MTool、AopAop 能识别汉化插件（外挂翻译），记得保持最新版，软件左上角一般有更新提示。</div>
+        </div>
+
+        <div class="card" id="tut-seq">
+            <div class="card-title">🧭 序号含义</div>
+            <p style="font-size:0.85rem;color:#4b5563;margin-bottom:15px;text-align:center;">游戏目录里的序号由「分类 + 批次 + 编号」组成，看第一位数字就知道是什么类型。</p>
+            <div class="grid-3">
+                <div class="sub-card"><h4>1xxx</h4><p>3D · 自由捏人 / 换装</p></div>
+                <div class="sub-card"><h4>2xxx</h4><p>互动 SLG · 经营养成 / ACT</p></div>
+                <div class="sub-card"><h4>4xxx</h4><p>galgame</p></div>
+                <div class="sub-card"><h4>5xxx</h4><p>RPG</p></div>
+                <div class="sub-card"><h4>6xxx</h4><p>安卓</p></div>
+            </div>
+            <div class="info-tip">序号第二位是字母，字母后面数字是数量号（如 5C184）。</div>
+        </div>
+
+        <div class="card" id="tut-path">
+            <div class="card-title">🧰 游戏汉化去码指南</div>
+            <div class="accordion open">
+                <div class="acc-header">条件：游戏路径不要有中文</div>
+                <div class="acc-content">
+                    <p style="font-size:0.9rem;color:#4b5563;margin-bottom:10px;">如果汉化、去码失败，注意游戏前置目录不要有中文。</p>
+                    <div class="code-block"><span class="correct">✅ 正确：E:/youxi/666/404号室の性感マッサージ</span><br><br><span class="error">❌ 错误：E:/游戏/好玩的/404号室の性感マッサージ</span></div>
+                    <div class="text-danger">有中文的路径一定改成英文！</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reward" class="panel">
+        <div class="reward-card">
+            <h3 style="color:#047857;margin-bottom:8px;">☕ 支持作者 · 微信支付</h3>
+            <p style="color:#065f46;margin-bottom:15px;">您的支持是我持续更新的最大动力！</p>
+            <div class="reward-img-box"><img src="photo.png" alt="微信赞赏码" onclick="alert('请使用微信扫一扫赞赏作者~')"></div>
+        </div>
+    </div>
+
+    <div class="footer">本站仅整理资源与教程 · 请支持正版</div>
+</div>
+
+<div class="float-qr-top" onclick="showQRCode('https://xintan.cc.cd/', '贪狼合集官网')">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fxintan.cc.cd%2F" alt="扫码访问">
+    <span>扫码访问</span>
+</div>
+
+<div class="float-reward-bottom" id="floatReward" onclick="switchTab('reward', document.querySelectorAll('.nav-bar button')[4])">
+    <img src="photo.png" alt="赞赏码">
+    <span>请作者喝奶茶</span>
+</div>
+
+<div class="modal" id="qrModal" onclick="this.style.display='none'">
+    <div class="modal-box" onclick="event.stopPropagation();">
+        <img id="modalImg" src="" alt="二维码">
+        <p id="modalText" style="margin-top:10px;font-weight:bold;color:#333;">扫码访问</p>
+    </div>
+</div>
+
+<script>
+    const FALLBACK_UPDATE_DATE = '2026-12-22';
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-bar button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+        document.getElementById('floatReward').style.display = tabId === 'reward' ? 'none' : 'flex';
+        if (tabId === 'social') loadBoard();
+    }
+
+    function copyText(text) {
+        const input = document.createElement('textarea');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        try {
+            document.execCommand('copy');
+            const toast = document.createElement('div');
+            toast.innerText = `已复制：${text}`;
+            toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:white;padding:10px 20px;border-radius:8px;font-size:14px;z-index:10001;pointer-events:none;transition:opacity 0.3s;';
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 1500);
+        } catch (err) { alert('复制失败，请手动复制'); }
+        document.body.removeChild(input);
+    }
+
+    document.querySelectorAll('.cloud-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const url = btn.getAttribute('data-url');
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (isMobile) window.location.href = url;
+            else showQRCode(url, btn.innerText.replace(/[💡⚡🚀]/g, '').trim());
+        });
+    });
+
+    function showQRCode(url, title) {
+        document.getElementById('modalImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+        document.getElementById('modalText').innerText = title + ' 二维码';
+        document.getElementById('qrModal').style.display = 'flex';
+    }
+
+    document.querySelectorAll('.acc-header').forEach(header => {
+        header.addEventListener('click', () => {
+            header.parentElement.classList.toggle('open');
+        });
+    });
+
+    function jumpToTutorial(targetId) {
+        const btn = document.querySelectorAll('.nav-bar button')[3];
+        switchTab('tutorial', btn);
+        setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (targetId === 'tut-fail') {
+                    const acc = document.getElementById('acc1');
+                    if (acc) acc.classList.add('open');
+                }
+            }
+        }, 120);
+    }
+
+    let gameData = [];
+    let filteredDataAll = [];
+    let currentCategory = '全部';
+    let currentLetter = '全部';
+    let currentSearch = '';
+    let isAscending = true;
+    let currentPage = 1;
+    const pageSize = 50;
+
+    const categories = [
+        { label: '🗂 全部', key: '全部', match: () => true },
+        { label: '🧊 电脑3D', key: '电脑3D自由捏人换装', match: (type) => type.includes('3D') },
+        { label: '🖱 互动 SLG', key: '电脑 互动SLG', match: (type) => type.includes('SLG') || type.includes('互动') },
+        { label: '💬 galgame', key: '电脑 ADV galgame', match: (type) => type.includes('galgame') || type.includes('ADV') },
+        { label: '⚔ 电脑 RPG', key: '电脑 RPG', match: (type) => type.includes('RPG') },
+        { label: '📱 安卓', key: '安卓', match: (type) => type.includes('安卓') }
+    ];
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        let dateStr = FALLBACK_UPDATE_DATE;
+        try {
+            const res = await fetch('games.csv?t=' + new Date().getTime());
+            if (!res.ok) throw new Error('读取失败');
+            const lastModified = res.headers.get('last-modified');
+            if (lastModified) {
+                const d = new Date(lastModified);
+                if (!isNaN(d.getTime())) {
+                    dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                }
+            } else {
+                const txtRes = await fetch('update.txt?t=' + new Date().getTime()).catch(() => null);
+                if (txtRes && txtRes.ok) {
+                    const txt = (await txtRes.text()).trim();
+                    if (txt) dateStr = txt.slice(0, 10);
+                }
+            }
+            document.getElementById('updateTime').innerText = `数据更新于：${dateStr}`;
+            document.getElementById('headerDate').innerText = `🗓 更新 ${dateStr}`;
+
+            const buffer = await res.arrayBuffer();
+            let text = '';
+            try { text = new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
+            catch (e) { text = new TextDecoder('gbk').decode(buffer); }
+
+            parseCSV(text);
+            renderCategories();
+            updateLetterButtons();
+            applyFiltersAndRender();
+            document.getElementById('headerCount').innerText = `📚 收录 ${gameData.length} 款`;
+        } catch (err) {
+            console.error('读取数据失败:', err);
+            document.getElementById('updateTime').innerText = `数据更新于：${dateStr}`;
+            document.getElementById('headerDate').innerText = `🗓 更新 ${dateStr}`;
+            document.getElementById('gameList').innerHTML = '<li class="empty-tip" style="color:#dc2626;">数据加载失败，请检查 games.csv 是否上传。</li>';
+        }
+
+        loadBoard();
+        if (new URLSearchParams(location.search).get('admin') === '1') {
+            showAdminLogin();
+        }
+        setInterval(() => {
+            if (document.getElementById('social').classList.contains('active')) {
+                loadBoard(true);
+            }
+        }, 20000);
+    });
+
+    function parseCSV(text) {
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+        const lines = text.split(/\r?\n/);
+        gameData = [];
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            const cols = line.split(',');
+            if (cols.length >= 2) {
+                gameData.push({
+                    id: cols[0] ? cols[0].replace(/^["']|["']$/g, '').trim() : '',
+                    name: cols[1] ? cols[1].replace(/^["']|["']$/g, '').trim() : '',
+                    note: cols[2] ? cols[2].replace(/^["']|["']$/g, '').trim() : '',
+                    type: cols[3] ? cols[3].replace(/^["']|["']$/g, '').trim() : ''
+                });
+            }
+        }
+    }
+
+    function renderCategories() {
+        const container = document.getElementById('categoryTags');
+        container.innerHTML = '';
+        categories.forEach(cat => {
+            const count = gameData.filter(item => cat.match(item.type)).length;
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn' + (cat.key === '全部' ? ' active' : '');
+            btn.innerHTML = `${cat.label} <span class="count-badge">${count}</span>`;
+            btn.onclick = () => {
+                document.querySelectorAll('#categoryTags .filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = cat.key;
+                currentLetter = '全部';
+                currentPage = 1;
+                updateLetterButtons();
+                applyFiltersAndRender();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function updateLetterButtons() {
+        const container = document.getElementById('letterTags');
+        container.innerHTML = '<span class="filter-label">编号：</span>';
+        const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
+        const dataInCategory = gameData.filter(item => activeCategory.match(item.type));
+        const prefixCount = {};
+        dataInCategory.forEach(item => {
+            if (item.id) {
+                const match = item.id.toUpperCase().match(/[A-Z]/);
+                if (match) {
+                    const letter = match[0];
+                    prefixCount[letter] = (prefixCount[letter] || 0) + 1;
+                } else {
+                    prefixCount['纯数字'] = (prefixCount['纯数字'] || 0) + 1;
+                }
+            }
+        });
+
+        const sortedPrefixes = Object.keys(prefixCount).sort((a, b) => {
+            if (a === '纯数字') return 1;
+            if (b === '纯数字') return -1;
+            return a.localeCompare(b);
+        });
+
+        const allBtn = document.createElement('button');
+        allBtn.className = 'filter-btn letter-btn' + (currentLetter === '全部' ? ' active' : '');
+        allBtn.innerText = '全部';
+        allBtn.onclick = () => {
+            document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+            allBtn.classList.add('active');
+            currentLetter = '全部';
+            currentPage = 1;
+            applyFiltersAndRender();
+        };
+        container.appendChild(allBtn);
+
+        sortedPrefixes.forEach(prefix => {
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn letter-btn' + (currentLetter === prefix ? ' active' : '');
+            btn.innerText = `${prefix}${prefixCount[prefix]}`;
+            btn.onclick = () => {
+                document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLetter = prefix;
+                currentPage = 1;
+                applyFiltersAndRender();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function applyFiltersAndRender() {
+        const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
+        filteredDataAll = gameData.filter(item => {
+            const matchCat = activeCategory.match(item.type);
+            let matchLet = false;
+            if (currentLetter === '全部') matchLet = true;
+            else {
+                const match = item.id.toUpperCase().match(/[A-Z]/);
+                const itemLetter = match ? match[0] : '纯数字';
+                if (itemLetter === currentLetter) matchLet = true;
+            }
+            const searchLower = currentSearch.toLowerCase();
+            const matchSearch = item.name.toLowerCase().includes(searchLower) ||
+                                item.id.toLowerCase().includes(searchLower) ||
+                                item.note.toLowerCase().includes(searchLower);
+            return matchCat && matchLet && matchSearch;
+        });
+
+        filteredDataAll.sort((a, b) => {
+            const res = a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' });
+            return isAscending ? res : -res;
+        });
+
+        renderPaginationAndList();
+    }
+
+    function generatePageButtons(current, total) {
+        let html = '';
+        if (total <= 1) return html;
+        html += `<button class="page-btn nav-btn" ${current === 1 ? 'disabled' : ''} onclick="jumpToPage(${current - 1})">‹ 上一页</button>`;
+        if (total <= 7) {
+            for (let i = 1; i <= total; i++) html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+        } else if (current <= 4) {
+            for (let i = 1; i <= 5; i++) html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+            html += `<span class="page-ellipsis">...</span><button class="page-btn num-btn" onclick="jumpToPage(${total})">${total}</button>`;
+        } else if (current >= total - 3) {
+            html += `<button class="page-btn num-btn" onclick="jumpToPage(1)">1</button><span class="page-ellipsis">...</span>`;
+            for (let i = total - 4; i <= total; i++) html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+        } else {
+            html += `<button class="page-btn num-btn" onclick="jumpToPage(1)">1</button><span class="page-ellipsis">...</span>`;
+            for (let i = current - 1; i <= current + 1; i++) html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+            html += `<span class="page-ellipsis">...</span><button class="page-btn num-btn" onclick="jumpToPage(${total})">${total}</button>`;
+        }
+        html += `<button class="page-btn nav-btn" ${current === total ? 'disabled' : ''} onclick="jumpToPage(${current + 1})">下一页 ›</button>`;
+        return html;
+    }
+
+    function renderPaginationAndList() {
+        const listContainer = document.getElementById('gameList');
+        const paginationBox = document.getElementById('pagination');
+        const pageButtonsRow = document.getElementById('pageButtonsRow');
+        const pageSummary = document.getElementById('pageSummary');
+        listContainer.innerHTML = '';
+        const totalItems = filteredDataAll.length;
+        document.getElementById('totalCount').innerText = `共 ${totalItems} 款游戏`;
+        if (totalItems === 0) {
+            listContainer.innerHTML = '<li class="empty-tip">没有找到匹配的游戏~</li>';
+            paginationBox.style.display = 'none';
+            return;
+        }
+        const totalPages = Math.ceil(totalItems / pageSize);
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+        if (totalPages > 1) {
+            paginationBox.style.display = 'flex';
+            pageButtonsRow.innerHTML = generatePageButtons(currentPage, totalPages);
+            pageSummary.innerText = `共 ${totalPages} 页 · 每页 ${pageSize} 条`;
+        } else {
+            paginationBox.style.display = 'none';
+        }
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, totalItems);
+        const currentPageData = filteredDataAll.slice(startIndex, endIndex);
+        currentPageData.forEach(item => {
+            const formattedName = item.name.replace(/\s*[\/\|]\s*/g, '<br>');
+            const noteText = item.note ? (item.note.startsWith('(') || item.note.startsWith('（') ? item.note : `(${item.note})`) : '';
+            const li = document.createElement('li');
+            li.className = 'game-item';
+            li.innerHTML = `<div><span class="game-id" title="点击复制序号" onclick="copyText('${item.id}')">${item.id}</span></div><div class="game-name">${formattedName}</div><div class="game-ver">${noteText}</div>`;
+            listContainer.appendChild(li);
+        });
+    }
+
+    function jumpToPage(page) {
+        currentPage = page;
+        renderPaginationAndList();
+        document.getElementById('games').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('sortBtn').addEventListener('click', (e) => {
+        isAscending = !isAscending;
+        e.target.innerText = isAscending ? '⇅ 正序' : '⇅ 倒序';
+        currentPage = 1;
+        applyFiltersAndRender();
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearch');
+    searchInput.addEventListener('input', (e) => {
+        currentSearch = e.target.value;
+        clearBtn.style.display = currentSearch.length > 0 ? 'flex' : 'none';
+        currentPage = 1;
+        applyFiltersAndRender();
+    });
+    clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        currentSearch = '';
+        clearBtn.style.display = 'none';
+        currentPage = 1;
+        searchInput.focus();
+        applyFiltersAndRender();
+    });
+
+    let currentFormType = '留言';
+    let boardMessages = [];
+    let msgPage = 1;
+    const msgPageSize = 10;
+    let adminPassword = '';
+
+    function switchForm(type, btn) {
+        currentFormType = type === 'req' ? '求资源' : '留言';
+        document.querySelectorAll('.form-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('gameNameGroup').style.display = type === 'req' ? 'block' : 'none';
+        const contentInput = document.getElementById('contentInput');
+        contentInput.placeholder = type === 'req' ? '请简单描述一下' : '说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
+    }
+
+    function timeAgo(ts) {
+        if (!ts) return '未知';
+        const diff = Math.floor((Date.now() - ts) / 1000);
+        if (diff < 60) return '刚刚';
+        if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+        if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+        if (diff < 86400 * 30) return Math.floor(diff / 86400) + '天前';
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    async function loadBoard(silent = false) {
+        try {
+            const res = await fetch('/api/messages?t=' + Date.now());
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || '加载失败');
+            boardMessages = data.messages || [];
+            renderDemands(data.demands || []);
+            document.getElementById('lastTimeDisplay').innerText = '最新留言：' + (data.latestTimeTs ? timeAgo(data.latestTimeTs) : '暂无');
+            renderBoardMessages();
+        } catch (e) {
+            if (!silent) {
+                document.getElementById('messageList').innerHTML = '<div style="text-align:center;color:#dc2626;padding:20px 0;font-size:0.85rem;">留言板加载失败：请确认 Cloudflare 已绑定 KV 变量 MESSAGES_KV</div>';
+                document.getElementById('demandList').innerHTML = '<span style="font-size:0.85rem;color:#9ca3af;">暂无</span>';
+                document.getElementById('lastTimeDisplay').innerText = '最新留言：加载失败';
+            }
+        }
+    }
+
+    function renderDemands(demands) {
+        const container = document.getElementById('demandList');
+        if (!demands || demands.length === 0) {
+            container.innerHTML = '<span style="font-size:0.85rem;color:#9ca3af;">暂无 3 人以上求的资源</span>';
+            return;
+        }
+        container.innerHTML = demands.map(d => `<div class="demand-item">${escapeHtml(d.name)} <span class="demand-count">${d.count}人求</span></div>`).join('');
+    }
+
+    function renderBoardMessages() {
+        const container = document.getElementById('messageList');
+        const pagination = document.getElementById('msgPagination');
+        container.innerHTML = '';
+        if (!boardMessages.length) {
+            container.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px 0;">暂无留言</div>';
+            pagination.style.display = 'none';
+            return;
+        }
+        const total = boardMessages.length;
+        const totalPages = Math.ceil(total / msgPageSize);
+        if (msgPage > totalPages) msgPage = totalPages;
+        if (msgPage < 1) msgPage = 1;
+        const list = boardMessages.slice((msgPage - 1) * msgPageSize, msgPage * msgPageSize);
+
+        container.innerHTML = list.map(m => `
+            <div class="message-item">
+                <div class="msg-header">
+                    <span class="msg-badge ${m.type === '留言' ? 'normal' : ''}">${escapeHtml(m.type)} ${escapeHtml(m.game || '')}</span>
+                    <span class="msg-name">${escapeHtml(m.nickname || '匿名')}</span>
+                    <span class="msg-time">· ${timeAgo(m.ts)}</span>
+                </div>
+                <div class="msg-content">${escapeHtml(m.content)}</div>
+                ${m.reply ? `<div class="reply-box"><strong>└ 站长回复：</strong> ${escapeHtml(m.reply)}</div>` : ''}
+            </div>
+        `).join('');
+
+        pagination.style.display = 'flex';
+        document.getElementById('msgPageButtons').innerHTML = `
+            <button class="page-btn nav-btn" ${msgPage === 1 ? 'disabled' : ''} onclick="changeMsgPage(-1)">‹ 上一页</button>
+            <span class="page-summary" style="padding:0 8px;">第 ${msgPage} / ${totalPages} 页 · 共 ${total} 条</span>
+            <button class="page-btn nav-btn" ${msgPage === totalPages ? 'disabled' : ''} onclick="changeMsgPage(1)">下一页 ›</button>
+        `;
+        document.getElementById('msgPageSummary').innerText = '';
+    }
+
+    function changeMsgPage(delta) {
+        msgPage += delta;
+        renderBoardMessages();
+    }
+
+    async function submitMessage(e) {
+        e.preventDefault();
+        const game = document.getElementById('gameNameInput').value.trim();
+        const nickname = document.getElementById('nicknameInput').value.trim();
+        const content = document.getElementById('contentInput').value.trim();
+        if (!content) return alert('请填写内容');
+        if (currentFormType === '求资源' && !game) return alert('请填写游戏名称');
+
+        try {
+            const res = await fetch('/api/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: currentFormType, game, nickname, content })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                alert(data.error || '发送失败');
+                return;
+            }
+            document.getElementById('boardForm').reset();
+            document.getElementById('contentInput').placeholder = currentFormType === '求资源' ? '请简单描述一下' : '说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
+            showToast('✅ 发送成功');
+        } catch (err) {
+            alert('发送失败，请检查网络');
+        }
+    }
+
+    function showToast(text) {
+        const toast = document.createElement('div');
+        toast.innerText = text;
+        toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:white;padding:10px 20px;border-radius:8px;font-size:14px;z-index:10001;pointer-events:none;transition:opacity 0.3s;';
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 1500);
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    let boardClicks = 0;
+    let clickTimer = null;
+    document.getElementById('boardTitle').addEventListener('click', () => {
+        boardClicks++;
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => { boardClicks = 0; }, 1000);
+        if (boardClicks >= 5) {
+            boardClicks = 0;
+            showAdminLogin();
+        }
+    });
+
+    function showAdminLogin() {
+        const box = document.getElementById('adminConsole');
+        box.style.display = 'block';
+        document.getElementById('adminLoginBox').style.display = 'block';
+        document.getElementById('adminPanel').style.display = 'none';
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function adminLogin() {
+        const pwd = document.getElementById('adminPwdInput').value.trim();
+        if (!pwd) return alert('请输入密码');
+        adminPassword = pwd;
+        try {
+            const res = await fetch('/api/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword, action: 'list_pending' })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                alert(data.error || '密码错误');
+                return;
+            }
+            document.getElementById('adminLoginBox').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            renderPending(data.pending || []);
+        } catch (e) {
+            alert('连接后台失败');
+        }
+    }
+
+    async function loadPending() {
+        if (!adminPassword) return;
+        try {
+            const res = await fetch('/api/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword, action: 'list_pending' })
+            });
+            const data = await res.json();
+            if (!data.ok) return alert(data.error || '加载失败');
+            renderPending(data.pending || []);
+        } catch (e) {
+            alert('加载待审核列表失败');
+        }
+    }
+
+    function renderPending(pending) {
+        const box = document.getElementById('pendingList');
+        if (!pending.length) {
+            box.innerHTML = '<div style="color:#94a3b8;font-size:0.9rem;">暂无待审核留言</div>';
+            return;
+        }
+        box.innerHTML = pending.map(m => `
+            <div class="admin-pending-item">
+                <div><strong>${escapeHtml(m.type)}</strong> ${m.game ? '｜游戏：' + escapeHtml(m.game) : ''} ｜ 昵称：${escapeHtml(m.nickname || '匿名')}</div>
+                <div style="margin-top:4px;">${escapeHtml(m.content)}</div>
+                <input class="admin-reply-input" id="reply_${m.id}" placeholder="输入站长回复（选填）">
+                <div style="margin-top:8px;">
+                    <button class="admin-btn" onclick="approveMsg('${m.id}')">✅ 通过并展示</button>
+                    <button class="admin-btn reject" onclick="rejectMsg('${m.id}')">❌ 拒绝</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function approveMsg(id) {
+        const reply = (document.getElementById('reply_' + id)?.value || '').trim();
+        const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: adminPassword, action: 'approve', id, reply })
+        });
+        const data = await res.json();
+        if (!data.ok) return alert(data.error || '操作失败');
+        await loadPending();
+        await loadBoard(true);
+    }
+
+    async function rejectMsg(id) {
+        const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: adminPassword, action: 'reject', id })
+        });
+        const data = await res.json();
+        if (!data.ok) return alert(data.error || '操作失败');
+        await loadPending();
+        await loadBoard(true);
+    }
+</script>
+
+</body>
+</html>
