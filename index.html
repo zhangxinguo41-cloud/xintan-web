@@ -211,6 +211,7 @@
         <button onclick="switchTab('reward', this)">☕ 支持作者</button>
     </div>
 
+    <!-- 1. 网盘资源 -->
     <div id="cloud" class="panel active">
         <div class="card">
             <div class="card-title">🐺 贪狼资源</div>
@@ -236,6 +237,7 @@
         </div>
     </div>
 
+    <!-- 2. 社群关注 + 留言板 -->
     <div id="social" class="panel">
         <div id="adminConsole">
             <h3>🔒 站长审核后台</h3>
@@ -249,6 +251,9 @@
                     <button class="admin-btn" onclick="loadPending()">刷新</button>
                 </div>
                 <div id="pendingList"></div>
+                <hr style="border-color:#334155; margin:18px 0;">
+                <strong>已展示留言管理（可删除）</strong>
+                <div id="approvedAdminList" style="margin-top:10px;"></div>
             </div>
         </div>
 
@@ -319,6 +324,7 @@
         </div>
     </div>
 
+    <!-- 3. 游戏目录 -->
     <div id="games" class="panel">
         <div class="card">
             <div class="card-title" style="margin-top: 0;">📚 游戏目录检索</div>
@@ -349,6 +355,7 @@
         </div>
     </div>
 
+    <!-- 4. 使用教程 -->
     <div id="tutorial" class="panel">
         <div class="card">
             <div class="card-title">🚀 两步拿到游戏</div>
@@ -442,6 +449,7 @@
         </div>
     </div>
 
+    <!-- 5. 支持作者 -->
     <div id="reward" class="panel">
         <div class="reward-card">
             <h3 style="color:#047857;margin-bottom:8px;">☕ 支持作者 · 微信支付</h3>
@@ -534,6 +542,7 @@
         }, 120);
     }
 
+    /* ================= 游戏目录核心逻辑 ================= */
     let gameData = [];
     let filteredDataAll = [];
     let currentCategory = '全部';
@@ -805,6 +814,7 @@
         applyFiltersAndRender();
     });
 
+    /* ================= 留言板前端逻辑 ================= */
     let currentFormType = '留言';
     let boardMessages = [];
     let msgPage = 1;
@@ -817,7 +827,7 @@
         btn.classList.add('active');
         document.getElementById('gameNameGroup').style.display = type === 'req' ? 'block' : 'none';
         const contentInput = document.getElementById('contentInput');
-        contentInput.placeholder = type === 'req' ? '请简单描述一下' : '说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
+        contentInput.placeholder = type === 'req' ? '请简单描述一下' : '可以说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
     }
 
     function timeAgo(ts) {
@@ -938,6 +948,7 @@
         return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
     }
 
+    /* ================= 站长后台 ================= */
     let boardClicks = 0;
     let clickTimer = null;
     document.getElementById('boardTitle').addEventListener('click', () => {
@@ -975,7 +986,7 @@
             }
             document.getElementById('adminLoginBox').style.display = 'none';
             document.getElementById('adminPanel').style.display = 'block';
-            renderPending(data.pending || []);
+            renderPending(data.pending || [], data.approved || []);
         } catch (e) {
             alert('连接后台失败');
         }
@@ -991,26 +1002,42 @@
             });
             const data = await res.json();
             if (!data.ok) return alert(data.error || '加载失败');
-            renderPending(data.pending || []);
+            renderPending(data.pending || [], data.approved || []);
         } catch (e) {
             alert('加载待审核列表失败');
         }
     }
 
-    function renderPending(pending) {
+    function renderPending(pending, approved = []) {
         const box = document.getElementById('pendingList');
         if (!pending.length) {
             box.innerHTML = '<div style="color:#94a3b8;font-size:0.9rem;">暂无待审核留言</div>';
+        } else {
+            box.innerHTML = pending.map(m => `
+                <div class="admin-pending-item">
+                    <div><strong>${escapeHtml(m.type)}</strong> ${m.game ? '｜游戏：' + escapeHtml(m.game) : ''} ｜ 昵称：${escapeHtml(m.nickname || '匿名')}</div>
+                    <div style="margin-top:4px;">${escapeHtml(m.content)}</div>
+                    <input class="admin-reply-input" id="reply_${m.id}" placeholder="输入站长回复（选填）">
+                    <div style="margin-top:8px;">
+                        <button class="admin-btn" onclick="approveMsg('${m.id}')">✅ 通过并展示</button>
+                        <button class="admin-btn reject" onclick="rejectMsg('${m.id}')">❌ 拒绝</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const approvedBox = document.getElementById('approvedAdminList');
+        if (!approved.length) {
+            approvedBox.innerHTML = '<div style="color:#94a3b8;font-size:0.85rem;">暂无已展示留言</div>';
             return;
         }
-        box.innerHTML = pending.map(m => `
+        approvedBox.innerHTML = approved.map(m => `
             <div class="admin-pending-item">
-                <div><strong>${escapeHtml(m.type)}</strong> ${m.game ? '｜游戏：' + escapeHtml(m.game) : ''} ｜ 昵称：${escapeHtml(m.nickname || '匿名')}</div>
+                <div><strong>${escapeHtml(m.type)}</strong> ${m.game ? '｜游戏：' + escapeHtml(m.game) : ''} ｜ ${escapeHtml(m.nickname || '匿名')}</div>
                 <div style="margin-top:4px;">${escapeHtml(m.content)}</div>
-                <input class="admin-reply-input" id="reply_${m.id}" placeholder="输入站长回复（选填）">
+                ${m.reply ? `<div style="color:#38bdf8;margin-top:4px;">回复：${escapeHtml(m.reply)}</div>` : ''}
                 <div style="margin-top:8px;">
-                    <button class="admin-btn" onclick="approveMsg('${m.id}')">✅ 通过并展示</button>
-                    <button class="admin-btn reject" onclick="rejectMsg('${m.id}')">❌ 拒绝</button>
+                    <button class="admin-btn reject" onclick="deleteApprovedMsg('${m.id}')">🗑 删除展示</button>
                 </div>
             </div>
         `).join('');
@@ -1037,6 +1064,19 @@
         });
         const data = await res.json();
         if (!data.ok) return alert(data.error || '操作失败');
+        await loadPending();
+        await loadBoard(true);
+    }
+
+    async function deleteApprovedMsg(id) {
+        if (!confirm('确定删除这条已展示留言吗？')) return;
+        const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: adminPassword, action: 'delete', id })
+        });
+        const data = await res.json();
+        if (!data.ok) return alert(data.error || '删除失败');
         await loadPending();
         await loadBoard(true);
     }
