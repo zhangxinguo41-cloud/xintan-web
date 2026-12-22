@@ -51,8 +51,8 @@ async function handleApi(request, env, url) {
       }
     });
 
+    // 不再限制 3 人以上，1 人求也展示
     const demands = Object.entries(demandMap)
-      .filter(([, count]) => count >= 3)
       .sort((a, b) => b[1] - a[1])
       .map(([name, count]) => ({ name, count }));
 
@@ -127,7 +127,6 @@ async function handleApi(request, env, url) {
       return json({ ok: true });
     }
 
-    // 待审核拒绝、已展示删除，统一走 reject / delete
     if (action === 'reject' || action === 'delete') {
       const idx = list.findIndex(m => m.id === body.id);
       if (idx === -1) return json({ ok: false, error: '找不到该留言' }, 404);
