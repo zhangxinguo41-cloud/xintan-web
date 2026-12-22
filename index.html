@@ -827,7 +827,7 @@
         btn.classList.add('active');
         document.getElementById('gameNameGroup').style.display = type === 'req' ? 'block' : 'none';
         const contentInput = document.getElementById('contentInput');
-        contentInput.placeholder = type === 'req' ? '请简单描述一下' : '可以说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
+        contentInput.placeholder = type === 'req' ? '请简单描述一下' : '说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
     }
 
     function timeAgo(ts) {
@@ -862,7 +862,7 @@
     function renderDemands(demands) {
         const container = document.getElementById('demandList');
         if (!demands || demands.length === 0) {
-            container.innerHTML = '<span style="font-size:0.85rem;color:#9ca3af;">暂无 3 人以上求的资源</span>';
+            container.innerHTML = '<span style="font-size:0.85rem;color:#9ca3af;">暂无求资源记录</span>';
             return;
         }
         container.innerHTML = demands.map(d => `<div class="demand-item">${escapeHtml(d.name)} <span class="demand-count">${d.count}人求</span></div>`).join('');
@@ -929,7 +929,7 @@
                 return;
             }
             document.getElementById('boardForm').reset();
-            document.getElementById('contentInput').placeholder = currentFormType === '求资源' ? '请简单描述一下' : '说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
+            document.getElementById('contentInput').placeholder = currentFormType === '求资源' ? '请简单描述一下' : '可以说清楚一点，比如：解压到一半提示密码错误，用的是 Bandizip';
             showToast('✅ 发送成功');
         } catch (err) {
             alert('发送失败，请检查网络');
