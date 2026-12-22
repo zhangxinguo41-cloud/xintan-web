@@ -36,6 +36,7 @@ async function handleApi(request, env, url) {
     return json({ ok: false, error: '留言板未配置：请在 Cloudflare Pages 绑定 KV 变量 MESSAGES_KV' }, 500);
   }
 
+  // 获取公开留言、求资源统计、最新留言时间
   if (url.pathname === '/api/messages' && request.method === 'GET') {
     const list = await readList(env);
     const approved = list
@@ -60,6 +61,7 @@ async function handleApi(request, env, url) {
     return json({ ok: true, messages: approved, demands, latestTimeTs });
   }
 
+  // 提交留言/求资源
   if (url.pathname === '/api/messages' && request.method === 'POST') {
     let body;
     try { body = await request.json(); } catch { return json({ ok: false, error: '请求格式错误' }, 400); }
@@ -92,6 +94,7 @@ async function handleApi(request, env, url) {
     return json({ ok: true });
   }
 
+  // 站长后台接口
   if (url.pathname === '/api/admin' && request.method === 'POST') {
     let body;
     try { body = await request.json(); } catch { return json({ ok: false, error: '请求格式错误' }, 400); }
@@ -106,7 +109,12 @@ async function handleApi(request, env, url) {
       const pending = list
         .filter(m => m.status === 'pending')
         .sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      return json({ ok: true, pending });
+
+      const approved = list
+        .filter(m => m.status === 'approved')
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+      return json({ ok: true, pending, approved });
     }
 
     if (action === 'approve') {
@@ -119,7 +127,8 @@ async function handleApi(request, env, url) {
       return json({ ok: true });
     }
 
-    if (action === 'reject') {
+    // 待审核拒绝、已展示删除，统一走 reject / delete
+    if (action === 'reject' || action === 'delete') {
       const idx = list.findIndex(m => m.id === body.id);
       if (idx === -1) return json({ ok: false, error: '找不到该留言' }, 404);
       list.splice(idx, 1);
