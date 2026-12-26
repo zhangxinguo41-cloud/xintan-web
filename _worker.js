@@ -2,7 +2,19 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
-      return handleApi(request, env, url);
+      try {
+        return await handleApi(request, env, url);
+      } catch (e) {
+        // 把异常变成看得懂的 JSON，别让浏览器只看到 1101
+        const msg = String((e && e.message) || e || '未知错误');
+        const quota = /limit|quota|429|exceeded|too many|rate/i.test(msg);
+        return json({
+          ok: false,
+          error: quota
+            ? 'KV 写入额度用完了（一个账号每天 1000 次写，全站共用），北京时间早上 8 点重置。原始错误：' + msg
+            : '服务器错误：' + msg
+        }, 500);
+      }
     }
     return env.ASSETS.fetch(request);
   }
@@ -33,6 +45,13 @@ const BAD_RE = /(https?:\/\/|www\.|\.(?:com|cn|net|org|top|xyz|vip|cc|me|tv|link
 const DEFAULT_NOTICE = '欢迎━(*｀∀´*)ノ亻!';
 
 async function handleApi(request, env, url) {
+  // 自检：浏览器打开 /api/health 就能看出 KV 绑没绑、公告读不读得到
+  if (url.pathname === '/api/health' && request.method === 'GET') {
+    let notice = null, msg = '';
+    try { notice = await env.MESSAGES_KV.get('notice'); } catch (e) { msg = String(e && e.message || e); }
+    return json({ ok: !msg, kv: !!env.MESSAGES_KV, notice: notice || DEFAULT_NOTICE, err: msg });
+  }
+
   if (!env.MESSAGES_KV) {
     return json({ ok: false, error: '留言板未配置：请在 Cloudflare Pages 绑定 KV 变量 MESSAGES_KV' }, 500);
   }
@@ -126,9 +145,16 @@ async function handleApi(request, env, url) {
     }
 
     if (action === 'update_notice') {
-      const notice = (body.notice || '').trim().slice(0, 200) || DEFAULT_NOTICE;
+      const notice = (body.notice || '').trim().slice(0, 500) || DEFAULT_NOTICE;
       await env.MESSAGES_KV.put('notice', notice);
       return json({ ok: true, notice });
+    }
+
+    // 后台自检：只读不写，能看出 KV 绑没绑、公告读不读得到
+    if (action === 'diag') {
+      let notice = null, err = '';
+      try { notice = await env.MESSAGES_KV.get('notice'); } catch (e) { err = String(e && e.message || e); }
+      return json({ ok: !err, kv: !!env.MESSAGES_KV, notice: notice || DEFAULT_NOTICE, err });
     }
 
     if (action === 'approve') {

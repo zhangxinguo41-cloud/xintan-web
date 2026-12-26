@@ -516,7 +516,7 @@
     <div id="games" class="panel">
         <div class="card">
             <div class="card-title" style="margin-top: 0;">📚 游戏目录检索</div>
-            <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。<br>更全更详细的目录，请去网盘上下载。</p>
+            <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。<br>更全更详细的请加群。</p>
             <div class="top-tools">
                 <span class="update-time" id="updateTime">数据更新于：加载中...</span>
             </div>
@@ -1538,6 +1538,11 @@
     /* 简介按原帖分段显示，不要挤成一坨 */
     .detail-text { white-space: pre-line; word-break: break-word; line-height:1.75; }
     .tag-chip.sel { background:#2563eb; border-color:#2563eb; color:#fff; }
+    /* 封面墙：序号可以点一下直接复制 */
+    .gcard-id { cursor: pointer; user-select: none; }
+    .gcard-id:hover { color:#2563eb; text-decoration: underline; }
+    .gcard-id.copied { background:#dbeafe; color:#2563eb; border-radius:4px; }
+    .gcard-id.copied::after { content:" 已复制"; font-size:.6rem; color:#2563eb; }
 </style>
 <script>
 (function () {
@@ -1802,6 +1807,21 @@
         setTimeout(function () { if (!document.getElementById('tlFavBar')) buildBar(); }, 500);
         setTimeout(syncChips, 300);
     });
+
+    /* 7. 封面墙卡片：直接点序号就复制，不用先打开详情 */
+    document.addEventListener('click', function (e) {
+        const idEl = e.target.closest && e.target.closest('.gcard-id');
+        if (!idEl) return;
+        const id = (idEl.dataset.gid || idEl.textContent || '').trim();
+        if (!id) return;
+        idEl.dataset.gid = id;
+        e.preventDefault();
+        e.stopPropagation();          // 别触发卡片本身的 openDetail
+        if (typeof copyText === 'function') copyText(id);
+        else if (navigator.clipboard) navigator.clipboard.writeText(id).catch(function () {});
+        idEl.classList.add('copied');
+        setTimeout(function () { idEl.classList.remove('copied'); }, 700);
+    }, true);
 })();
 </script>
 
