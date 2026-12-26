@@ -83,6 +83,48 @@
         .game-id:active { transform: scale(0.95); }
         .game-name { font-weight: bold; color: #111827; font-size: 1rem; line-height: 1.5; word-break: break-word; }
         .game-ver { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
+
+        /* 游戏封面（新增） */
+        .game-row { display: flex; gap: 12px; align-items: flex-start; }
+        .game-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .game-cover { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; border: 1px solid #e5e7eb; background: #f3f4f6; cursor: zoom-in; }
+        .game-cover:hover { border-color: #93c5fd; }
+        .cover-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+        .cover-modal img { max-width: 92vw; max-height: 86vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        @media (max-width: 500px) { .game-cover { width: 52px; height: 52px; } }
+
+        /* ==== 封面墙 + 标签筛选（新增） ==== */
+        .view-toolbar { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
+        .tag-cloud { flex:1; min-width:220px; display:flex; gap:6px; flex-wrap:wrap; max-height:92px; overflow:hidden; }
+        .tag-cloud.expanded { max-height:none; }
+        .tag-chip { font-size:.75rem; padding:4px 10px; border-radius:999px; border:1px solid #e2e8f0; background:#f8fafc; color:#475569; cursor:pointer; user-select:none; transition:.15s; }
+        .tag-chip:hover { border-color:#93c5fd; color:#2563eb; }
+        .tag-chip.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+        .tag-chip .cnt { opacity:.6; margin-left:3px; font-size:.7rem; }
+        .tag-more { font-size:.72rem; color:#2563eb; background:none; border:none; cursor:pointer; padding:4px 6px; }
+        .view-switch { display:flex; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; background:#fff; flex-shrink:0; }
+        .view-btn { font-size:.78rem; padding:6px 12px; border:none; background:#fff; color:#64748b; cursor:pointer; }
+        .view-btn.active { background:#2563eb; color:#fff; }
+        .grid-wrap { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-bottom:6px; }
+        .gcard { border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; background:#fff; cursor:pointer; transition:.18s; display:flex; flex-direction:column; }
+        .gcard:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(37,99,235,.15); border-color:#bfdbfe; }
+        .gcard-cover { width:100%; aspect-ratio:3/4; object-fit:cover; background:#eef2ff; display:block; }
+        .gcard-ph { width:100%; aspect-ratio:3/4; background:linear-gradient(135deg,#f1f5f9,#e2e8f0); display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:1.2rem; font-weight:bold; letter-spacing:1px; }
+        .gcard-body { padding:8px 9px 10px; display:flex; flex-direction:column; gap:5px; }
+        .gcard-id { font-size:.72rem; color:#2563eb; font-weight:bold; }
+        .gcard-name { font-size:.8rem; color:#111827; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .gcard-tags { display:flex; gap:4px; flex-wrap:wrap; }
+        .gcard-tag { font-size:.65rem; color:#64748b; background:#f1f5f9; border-radius:4px; padding:1px 5px; }
+        .detail-modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:10002; padding:16px; }
+        .detail-box { background:#fff; border-radius:14px; max-width:560px; width:100%; max-height:86vh; overflow:auto; padding:18px 18px 22px; position:relative; }
+        .detail-close { position:absolute; top:10px; right:12px; border:none; background:#f1f5f9; border-radius:8px; width:30px; height:30px; font-size:1rem; cursor:pointer; color:#64748b; }
+        .detail-title { font-size:1.05rem; font-weight:bold; color:#111827; margin:0 26px 8px 0; line-height:1.4; }
+        .detail-id { display:inline-block; font-size:.78rem; color:#fff; background:#2563eb; border-radius:6px; padding:2px 8px; margin-bottom:10px; cursor:pointer; }
+        .detail-sec { font-size:.8rem; color:#2563eb; font-weight:bold; margin:12px 0 4px; }
+        .detail-text { font-size:.85rem; color:#374151; line-height:1.65; white-space:pre-wrap; word-break:break-word; }
+        .detail-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+        .detail-tags .tag-chip { cursor:pointer; }
+        @media (max-width:500px){ .grid-wrap{grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:10px;} }
         .empty-tip { text-align: center; color: #9ca3af; padding: 2rem 0; font-size: 0.9rem; }
 
         .pagination { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 25px; padding-top: 20px; border-top: 1px dashed #e5e7eb; }
@@ -95,19 +137,142 @@
         .page-ellipsis { color: #9ca3af; padding: 0 4px; letter-spacing: 2px; }
         .page-summary { font-size: 0.75rem; color: #9ca3af; }
 
-        .reward-card { background: linear-gradient(180deg, #ecfdf5, #d1fae5); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; border: 1px solid #a7f3d0; }
-        .reward-img-box { background: white; padding: 10px; border-radius: 16px; display: inline-block; margin-top: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #10b981; }
+        /* 赞赏区 */
+        .reward-card {
+            background: linear-gradient(180deg, #ecfdf5, #d1fae5);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 1px solid #a7f3d0;
+        }
+        .reward-img-box {
+            background: white;
+            padding: 10px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #10b981;
+        }
         .reward-img-box img { width: 220px; display: block; border-radius: 8px; cursor: pointer; }
 
-        .float-qr-top { position: fixed; top: 15px; right: 15px; background: white; border-radius: 12px; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+        /* 右上角网站二维码（带关闭） */
+        .float-qr-top {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: white;
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 999;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
         .float-qr-top:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
         .float-qr-top img { width: 80px; height: 80px; border-radius: 6px; display: block; }
         .float-qr-top span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+        .float-qr-close {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: #ef4444;
+            color: white;
+            font-size: 14px;
+            line-height: 20px;
+            text-align: center;
+            cursor: pointer;
+            z-index: 2;
+            padding: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
 
-        .float-reward-bottom { position: fixed; bottom: 20px; right: 20px; background: white; border-radius: 12px; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
-        .float-reward-bottom:hover { transform: translateY(-3px); }
-        .float-reward-bottom img { width: 60px; height: 60px; border-radius: 6px; }
-        .float-reward-bottom span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+        /* 右下角悬浮赞赏 */
+        .float-reward-bottom {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .float-reward-box {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .float-reward-box:hover { transform: translateY(-3px); }
+        .float-reward-box img { width: 60px; height: 60px; border-radius: 6px; display: block; }
+        .float-reward-box span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+        .float-reward-close {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: #ef4444;
+            color: white;
+            font-size: 14px;
+            line-height: 20px;
+            text-align: center;
+            cursor: pointer;
+            z-index: 2;
+            padding: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        .float-reward-btn {
+            display: none;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+        }
+
+        /* 左侧一键回顶部 */
+        .float-back-top {
+            position: fixed;
+            left: 20px;
+            bottom: 24px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.92);
+            color: #2563eb;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s;
+        }
+        .float-back-top:hover { transform: translateY(-3px); background: #ffffff; }
 
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 10000; }
         .modal-box { background: white; padding: 20px; border-radius: 20px; text-align: center; max-width: 90%; }
@@ -193,7 +358,8 @@
             .header h1 { font-size: 1.8rem; }
             .float-qr-top { top: 10px; right: 10px; padding: 4px; }
             .float-qr-top img { width: 60px; height: 60px; }
-            .float-reward-bottom img { width: 50px; height: 50px; }
+            .float-reward-box img { width: 50px; height: 50px; }
+            .float-back-top { left: 12px; bottom: 16px; width: 38px; height: 38px; }
         }
     </style>
 </head>
@@ -369,6 +535,14 @@
                     <button class="sort-btn" id="sortBtn">⇅ 正序</button>
                 </div>
             </div>
+            <div class="view-toolbar">
+                <div class="tag-cloud" id="tagCloud"></div>
+                <div class="view-switch">
+                    <button class="view-btn active" id="btnViewList" onclick="setViewMode('list')">&#9776; 列表</button>
+                    <button class="view-btn" id="btnViewGrid" onclick="setViewMode('grid')">&#9638; 封面墙</button>
+                </div>
+            </div>
+            <div class="grid-wrap" id="gridList" style="display:none;"></div>
             <ul class="game-list" id="gameList"></ul>
             <div class="pagination" id="pagination" style="display: none;">
                 <div class="page-buttons-row" id="pageButtonsRow"></div>
@@ -475,23 +649,49 @@
     <div id="reward" class="panel">
         <div class="reward-card">
             <h3 style="color:#047857;margin-bottom:8px;">☕ 支持作者 · 微信支付</h3>
-            <p style="color:#065f46;margin-bottom:15px;">您的支持是我持续更新的最大动力！</p>
-            <div class="reward-img-box"><img src="photo.png" alt="微信赞赏码" onclick="alert('请使用微信扫一扫赞赏作者~')"></div>
+            <p style="color:#065f46;margin-bottom:15px;font-weight:600;">你的一点支持，是我继续更新的最大动力！</p>
+
+            <div style="text-align:left;max-width:640px;margin:0 auto 20px;font-size:0.92rem;color:#374151;line-height:1.85;">
+                <p>这个站是我一个人利用业余时间做起来的：整理目录、核对版本、找资源、写教程、回留言，都是空闲时间挤出来的<strong>免费劳动。</strong></p>
+                <p style="margin-top:10px;">有时确实挺累，但看到有人在这里找到了想玩的游戏、少踩了坑，就觉得没白忙。愿意的话，请我喝杯奶茶，就是最直接的鼓励 ❤️</p>
+                <p style="margin-top:10px;">手头紧也完全没关系，把站点分享给需要的朋友、顺手点个赞，同样是在帮我，<strong>一样感谢。</strong></p>
+            </div>
+
+            <div class="reward-img-box">
+                <img src="photo.png" alt="微信赞赏码"
+                     style="cursor:pointer;"
+                     title="点击下载赞赏码图片"
+                     onclick="downloadImage('photo.png','微信赞赏码.png')">
+            </div>
+
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid #bbf7d0;font-size:1rem;color:#047857;font-weight:700;">
+                长按或扫码，请作者喝杯奶茶
+            </div>
         </div>
     </div>
 
     <div class="footer">本站仅整理资源与教程 · 请支持正版</div>
 </div>
 
-<div class="float-qr-top" onclick="showQRCode('https://xintan.cc.cd/', '贪狼合集官网')">
+<!-- 右上角网站二维码（可关闭，关闭后不保留按钮） -->
+<div class="float-qr-top" id="floatQrTop" onclick="showQRCode('https://xintan.cc.cd/', '贪狼合集官网')">
+    <button class="float-qr-close" onclick="closeFloatQr(event)" title="关闭">×</button>
     <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fxintan.cc.cd%2F" alt="扫码访问">
     <span>扫码访问</span>
 </div>
 
-<div class="float-reward-bottom" id="floatReward" onclick="switchTab('reward', document.querySelectorAll('.nav-bar button')[4])">
-    <img src="photo.png" alt="赞赏码">
-    <span>请作者喝奶茶</span>
+<!-- 右下角悬浮赞赏 -->
+<div class="float-reward-bottom" id="floatReward">
+    <div class="float-reward-box" id="floatRewardBox" onclick="goToReward()">
+        <button class="float-reward-close" onclick="closeFloatReward(event)" title="关闭">×</button>
+        <img src="photo.png" alt="赞赏码">
+        <span>请作者喝奶茶</span>
+    </div>
+    <button class="float-reward-btn" id="floatRewardBtn" onclick="goToReward()">微信赞赏</button>
 </div>
+
+<!-- 左侧一键回顶部 -->
+<button class="float-back-top" id="backTopBtn" onclick="scrollToTop()" title="回到顶部">⬆</button>
 
 <div class="modal" id="qrModal" onclick="this.style.display='none'">
     <div class="modal-box" onclick="event.stopPropagation();">
@@ -499,6 +699,16 @@
         <p id="modalText" style="margin-top:10px;font-weight:bold;color:#333;">扫码访问</p>
     </div>
 </div>
+
+<!-- 封面大图（新增） -->
+<div class="cover-modal" id="coverModal" onclick="this.style.display='none'">
+    <img id="coverModalImg" src="" alt="封面大图">
+</div>
+<!-- 游戏详情弹窗（新增） -->
+<div class="detail-modal" id="detailModal" onclick="this.style.display='none'">
+    <div class="detail-box" id="detailBox" onclick="event.stopPropagation();"></div>
+</div>
+
 
 <script>
     const FALLBACK_UPDATE_DATE = '2026-12-22';
@@ -544,6 +754,17 @@
         document.getElementById('qrModal').style.display = 'flex';
     }
 
+    // 点封面看大图（新增）
+    function showCover(url) {
+        const box = document.getElementById('coverModal');
+        document.getElementById('coverModalImg').src = url;
+        box.style.display = 'flex';
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') document.getElementById('coverModal').style.display = 'none';
+    });
+
     document.querySelectorAll('.acc-header').forEach(header => {
         header.addEventListener('click', () => {
             header.parentElement.classList.toggle('open');
@@ -563,6 +784,51 @@
                 }
             }
         }, 120);
+    }
+
+    /* ================= 悬浮二维码/赞赏/回顶部 ================= */
+    function closeFloatQr(e) {
+        e.stopPropagation();
+        document.getElementById('floatQrTop').style.display = 'none';
+    }
+
+    function goToReward() {
+        const btn = document.querySelectorAll('.nav-bar button')[4];
+        switchTab('reward', btn);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeFloatReward(e) {
+        e.stopPropagation();
+        document.getElementById('floatRewardBox').style.display = 'none';
+        document.getElementById('floatRewardBtn').style.display = 'inline-block';
+    }
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+        const btn = document.getElementById('backTopBtn');
+        if (window.scrollY > 260) btn.style.display = 'flex';
+        else btn.style.display = 'none';
+    });
+
+    async function downloadImage(url, filename) {
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('fetch failed');
+            const blob = await res.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename || 'photo.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        } catch (e) {
+            window.open(url, '_blank');
+        }
     }
 
     /* ================= 游戏目录核心逻辑 ================= */
@@ -657,7 +923,8 @@
                     id: cols[0] ? cols[0].replace(/^["']|["']$/g, '').trim() : '',
                     name: cols[1] ? cols[1].replace(/^["']|["']$/g, '').trim() : '',
                     note: cols[2] ? cols[2].replace(/^["']|["']$/g, '').trim() : '',
-                    type: cols[3] ? cols[3].replace(/^["']|["']$/g, '').trim() : ''
+                    type: cols[3] ? cols[3].replace(/^["']|["']$/g, '').trim() : '',
+                    cover: cols[4] ? cols[4].replace(/^["']|["']$/g, '').trim() : ''
                 });
             }
         }
@@ -811,9 +1078,13 @@
         currentPageData.forEach(item => {
             const formattedName = item.name.replace(/\s*[\/\|]\s*/g, '<br>');
             const noteText = item.note ? (item.note.startsWith('(') || item.note.startsWith('（') ? item.note : `(${item.note})`) : '';
+            const coverUrl = (item.cover || '').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
+            const coverHtml = coverUrl
+                ? `<img class="game-cover" src="${coverUrl}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="showCover(this.src)" onerror="this.style.display='none'">`
+                : '';
             const li = document.createElement('li');
             li.className = 'game-item';
-            li.innerHTML = `<div><span class="game-id" title="点击复制序号" onclick="copyText('${item.id}')">${item.id}</span></div><div class="game-name">${formattedName}</div><div class="game-ver">${noteText}</div>`;
+            li.innerHTML = `<div class="game-row">${coverHtml}<div class="game-main"><div><span class="game-id" title="点击复制序号" onclick="copyText('${item.id}')">${item.id}</span></div><div class="game-name">${formattedName}</div><div class="game-ver">${noteText}</div></div></div>`;
             listContainer.appendChild(li);
         });
     }
@@ -1129,6 +1400,409 @@
         document.getElementById('pinNoticeText').innerText = data.notice || notice || '欢迎━(*｀∀´*)ノ亻!';
         showToast('✅ 公告已保存');
     }
+
+    /* ================= 封面墙 + 标签筛选（新增，不改原有逻辑） ================= */
+    let viewMode = 'list';
+    let activeTag = '';
+    let siteInfo = {};
+    let tagShown = 18;
+
+    function escAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function tagsOf(id) { const s = siteInfo[id]; return (s && s.t) ? s.t : []; }
+
+    function setViewMode(m) {
+        viewMode = m;
+        document.getElementById('btnViewList').classList.toggle('active', m === 'list');
+        document.getElementById('btnViewGrid').classList.toggle('active', m === 'grid');
+        try { localStorage.setItem('tl_view', m); } catch (e) {}
+        renderPaginationAndList();
+    }
+
+    function toggleTag(t) {
+        activeTag = (activeTag === t) ? '' : t;
+        currentPage = 1;
+        renderTagCloud();
+        applyFiltersAndRender();
+    }
+
+    function renderTagCloud() {
+        const box = document.getElementById('tagCloud');
+        if (!box) return;
+        const count = {};
+        gameData.forEach(it => tagsOf(it.id).forEach(t => { count[t] = (count[t] || 0) + 1; }));
+        const all = Object.keys(count).sort((a, b) => count[b] - count[a]);
+        if (!all.length) { box.innerHTML = '<span style="font-size:.75rem;color:#9ca3af;">标签加载中…</span>'; return; }
+        const list = all.slice(0, tagShown);
+        let html = '';
+        if (activeTag) html += `<span class="tag-chip active" data-tag="${escAttr(activeTag)}">#${escHtml(activeTag)} ✕</span>`;
+        list.forEach(t => { if (t !== activeTag) html += `<span class="tag-chip" data-tag="${escAttr(t)}">#${escHtml(t)}<span class="cnt">${count[t]}</span></span>`; });
+        if (all.length > tagShown) html += `<button class="tag-more" onclick="tagShown+=12;renderTagCloud();">+ 更多标签（共 ${all.length} 个）</button>`;
+        box.innerHTML = html;
+        if (!box.dataset.bound) {
+            box.dataset.bound = '1';
+            box.addEventListener('click', e => {
+                const el = e.target.closest('.tag-chip');
+                if (el && el.dataset.tag) toggleTag(el.dataset.tag);
+            });
+        }
+    }
+
+    function renderGrid() {
+        const box = document.getElementById('gridList');
+        if (!box) return;
+        if (viewMode !== 'grid') { box.style.display = 'none'; return; }
+        const start = (currentPage - 1) * pageSize;
+        const data = filteredDataAll.slice(start, start + pageSize);
+        if (!data.length) { box.innerHTML = '<div class="empty-tip" style="grid-column:1/-1;">没有符合条件的游戏</div>'; return; }
+        box.innerHTML = data.map(item => {
+            const cover = (item.cover || '').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
+            const ph = escHtml(item.id.slice(0, 6));
+            const tg = tagsOf(item.id).slice(0, 2).map(t => `<span class="gcard-tag">${escHtml(t)}</span>`).join('');
+            const name = String(item.name || '').replace(/\s*[\/\|]\s*/g, ' / ');
+            return `<div class="gcard" onclick="openDetail('${escAttr(item.id)}')">`
+                 + (cover ? `<img class="gcard-cover" src="${cover}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<div class="gcard-ph">${ph}</div>`)
+                 + `<div class="gcard-body"><div class="gcard-id">${escHtml(item.id)}</div>`
+                 + `<div class="gcard-name">${escHtml(name)}</div>`
+                 + `<div class="gcard-tags">${tg}</div></div></div>`;
+        }).join('');
+        box.style.display = 'grid';
+    }
+
+    function openDetail(id) {
+        const item = gameData.find(x => x.id === id);
+        if (!item) return;
+        const info = siteInfo[id] || {};
+        const tags = (info.t || []).map(t => `<span class="tag-chip" onclick="closeDetail();toggleTag('${escAttr(t)}')">#${escHtml(t)}</span>`).join('');
+        const name = String(item.name || '').replace(/\s*[\/\|]\s*/g, ' / ');
+        const cover = (item.cover || '');
+        let html = `<button class="detail-close" onclick="closeDetail()">✕</button>`;
+        html += `<div class="detail-title">${escHtml(name)}</div>`;
+        html += `<span class="detail-id" onclick="copyText('${escAttr(item.id)}')">${escHtml(item.id)}（点击复制）</span>`;
+        if (cover) html += `<img src="${cover}" style="width:100%;border-radius:10px;margin:10px 0;cursor:zoom-in;" onclick="showCover(this.src)">`;
+        if (item.note) html += `<div class="detail-text" style="color:#6b7280;">${escHtml(item.note)}</div>`;
+        if (tags) html += `<div class="detail-sec">标签</div><div class="detail-tags">${tags}</div>`;
+        if (info.v) html += `<div class="detail-sec">版本 / 日期</div><div class="detail-text">${escHtml(info.v)}</div>`;
+        if (info.i) html += `<div class="detail-sec">游戏简介</div><div class="detail-text">${escHtml(info.i)}</div>`;
+        if (info.u) html += `<div class="detail-sec">更新内容</div><div class="detail-text">${escHtml(info.u)}</div>`;
+        document.getElementById('detailBox').innerHTML = html;
+        document.getElementById('detailModal').style.display = 'flex';
+    }
+    function closeDetail() { document.getElementById('detailModal').style.display = 'none'; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+    /* 包一层：不改原函数，只在其后追加标签过滤 / 网格渲染 */
+    const _origApplyFiltersAndRender = applyFiltersAndRender;
+    applyFiltersAndRender = function () {
+        _origApplyFiltersAndRender();
+        if (activeTag) {
+            filteredDataAll = filteredDataAll.filter(it => tagsOf(it.id).indexOf(activeTag) >= 0);
+            currentPage = 1;
+            renderPaginationAndList();
+        }
+        renderTagCloud();
+    };
+
+    const _origRenderPaginationAndList = renderPaginationAndList;
+    renderPaginationAndList = function () {
+        _origRenderPaginationAndList();
+        const list = document.getElementById('gameList');
+        const grid = document.getElementById('gridList');
+        if (viewMode === 'grid') { list.style.display = 'none'; grid.style.display = 'grid'; renderGrid(); }
+        else { grid.style.display = 'none'; list.style.display = ''; }
+    };
+
+    (function initExtra() {
+        try { const v = localStorage.getItem('tl_view'); if (v === 'grid' || v === 'list') viewMode = v; } catch (e) {}
+        document.getElementById('btnViewList').classList.toggle('active', viewMode === 'list');
+        document.getElementById('btnViewGrid').classList.toggle('active', viewMode === 'grid');
+        fetch('site_data.json', { cache: 'default' })
+            .then(r => r.ok ? r.json() : {})
+            .then(d => { siteInfo = d || {}; renderTagCloud(); if (viewMode === 'grid') renderGrid(); })
+            .catch(() => {});
+    })();
+</script>
+
+<!-- ===== 增量添加（不改动原有代码）：封面版本小字 / 收藏 / 最近看过 ===== -->
+<style>
+    .gcard { position: relative; }
+    .gcard-ver { font-size:.66rem; color:#6b7280; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .gcard-fav { position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(17,24,39,.45); color:#fff; font-size:.85rem; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; }
+    .gcard-fav.on { background:#f59e0b; }
+    .row-fav { border:none; background:none; color:#cbd5e1; font-size:1rem; cursor:pointer; padding:0 2px; line-height:1; }
+    .row-fav.on { color:#f59e0b; }
+    .tl-favbar { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .tl-favbar .tag-chip.on { background:#f59e0b; border-color:#f59e0b; color:#fff; }
+    .detail-fav { margin-left:8px; border:1px solid #f59e0b; background:#fff; color:#b45309; border-radius:6px; padding:2px 10px; font-size:.78rem; cursor:pointer; vertical-align:middle; }
+    .detail-fav.on { background:#f59e0b; color:#fff; }
+    /* 简介按原帖分段显示，不要挤成一坨 */
+    .detail-text { white-space: pre-line; word-break: break-word; line-height:1.75; }
+    .tag-chip.sel { background:#2563eb; border-color:#2563eb; color:#fff; }
+</style>
+<script>
+(function () {
+    const FK = 'tl_fav', RK = 'tl_rec';
+    let favs = [], recents = [], favMode = '';
+    let meta = { updated: '', new: [], d: {} };
+    let tagSel = [];               // 标签可以叠加：多个标签同时选中 = 取交集
+    try { favs = JSON.parse(localStorage.getItem(FK) || '[]') || []; } catch (e) {}
+    try { recents = JSON.parse(localStorage.getItem(RK) || '[]') || []; } catch (e) {}
+    function persist() {
+        try { localStorage.setItem(FK, JSON.stringify(favs)); localStorage.setItem(RK, JSON.stringify(recents)); } catch (e) {}
+    }
+    function isFav(id) { return favs.indexOf(id) >= 0; }
+    function toggleFav(id, ev) {
+        if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+        const i = favs.indexOf(id);
+        if (i >= 0) favs.splice(i, 1); else favs.unshift(id);
+        persist();
+        if (typeof showToast === 'function') showToast(i >= 0 ? '已取消收藏' : '已加入收藏');
+        if (favMode === 'fav') { try { applyFiltersAndRender(); } catch (e) {} } else { decorate(); syncChips(); }
+    }
+    function markRecent(id) {
+        recents = recents.filter(x => x !== id);
+        recents.unshift(id);
+        if (recents.length > 80) recents.length = 80;
+        persist(); syncChips();
+    }
+    function cleanVer(v) {
+        v = String(v || '').trim();
+        if (/^[—\-–\s]+$/.test(v)) return '';
+        return v;
+    }
+    function verLine(id, item) {
+        const info = (typeof siteInfo !== 'undefined' && siteInfo[id]) || {};
+        const v = cleanVer(info.v);
+        const note = String((item && item.note) || '').trim();
+        let out = '';
+        if (v && note && note.indexOf(v) < 0) out = v + ' · ' + note;
+        else if (v) out = v;
+        else out = note;
+        out = out.replace(/\s+/g, ' ').trim();
+        return out.length > 46 ? out.slice(0, 46) + '…' : out;
+    }
+
+    /* 1. 封面卡：加「版本 · 状态」小字 + 收藏星 */
+    const _renderGrid = renderGrid;
+    renderGrid = function () {
+        _renderGrid();
+        const box = document.getElementById('gridList');
+        if (!box) return;
+        const list = (typeof gameData !== 'undefined' && gameData) ? gameData : [];
+        box.querySelectorAll('.gcard').forEach(card => {
+            const idEl = card.querySelector('.gcard-id');
+            if (!idEl) return;
+            const id = idEl.textContent.trim();
+            const item = list.find(x => x.id === id) || {};
+            const body = card.querySelector('.gcard-body');
+            if (body && !body.querySelector('.gcard-ver')) {
+                const line = verLine(id, item);
+                if (line) {
+                    const d = document.createElement('div');
+                    d.className = 'gcard-ver';
+                    d.textContent = line;
+                    body.appendChild(d);
+                }
+            }
+            if (!card.querySelector('.gcard-fav')) {
+                const b = document.createElement('button');
+                b.className = 'gcard-fav' + (isFav(id) ? ' on' : '');
+                b.textContent = '★';
+                b.title = '收藏';
+                b.onclick = function (e) { toggleFav(id, e); b.classList.toggle('on', isFav(id)); };
+                card.appendChild(b);
+            }
+        });
+    };
+
+    /* 2. 列表行：加版本小字 + 收藏星 */
+    const _renderList = renderPaginationAndList;
+    renderPaginationAndList = function () {
+        _renderList();
+        decorate();
+    };
+    function decorate() {
+        const box = document.getElementById('gameList');
+        if (!box) return;
+        const list = (typeof gameData !== 'undefined' && gameData) ? gameData : [];
+        box.querySelectorAll('.game-item').forEach(li => {
+            const idEl = li.querySelector('.game-id');
+            if (!idEl) return;
+            const id = idEl.textContent.trim();
+            const item = list.find(x => x.id === id) || {};
+            const main = li.querySelector('.game-main');
+            if (!main) return;
+            const info = (typeof siteInfo !== 'undefined' && siteInfo[id]) || {};
+            const v = cleanVer(info.v);
+            const verBox = main.querySelector('.game-ver');
+            if (v && verBox && verBox.textContent.indexOf(v) < 0 && !main.querySelector('.row-ver')) {
+                const s = document.createElement('div');
+                s.className = 'game-ver row-ver';
+                s.style.color = '#2563eb';
+                s.textContent = v;
+                verBox.parentNode.insertBefore(s, verBox);
+            }
+            if (!main.querySelector('.row-fav')) {
+                const b = document.createElement('button');
+                b.className = 'row-fav' + (isFav(id) ? ' on' : '');
+                b.textContent = '★';
+                b.title = '收藏';
+                b.style.alignSelf = 'flex-start';
+                b.onclick = function (e) { toggleFav(id, e); b.classList.toggle('on', isFav(id)); };
+                main.appendChild(b);
+            }
+        });
+    }
+
+    /* 3. 详情弹层：记「最近看过」+ 收藏按钮 */
+    const _openDetail = openDetail;
+    openDetail = function (id) {
+        markRecent(id);
+        _openDetail(id);
+        const box = document.getElementById('detailBox');
+        if (!box) return;
+        const anchor = box.querySelector('.detail-id');
+        if (anchor && !box.querySelector('.detail-fav')) {
+            const b = document.createElement('button');
+            b.className = 'detail-fav' + (isFav(id) ? ' on' : '');
+            b.textContent = isFav(id) ? '★ 已收藏' : '☆ 收藏';
+            b.onclick = function (e) {
+                toggleFav(id, e);
+                const on = isFav(id);
+                b.className = 'detail-fav' + (on ? ' on' : '');
+                b.textContent = on ? '★ 已收藏' : '☆ 收藏';
+            };
+            anchor.parentNode.insertBefore(b, anchor.nextSibling);
+        }
+        if (meta.d && meta.d[id] && !box.querySelector('.detail-first')) {
+            const t = document.createElement('div');
+            t.className = 'detail-first';
+            t.style.cssText = 'font-size:.75rem;color:#94a3b8;margin:-4px 0 8px;';
+            t.textContent = '🆕 收录于 ' + meta.d[id];
+            const a2 = box.querySelector('.detail-id');
+            if (a2) a2.parentNode.insertBefore(t, a2.nextSibling.nextSibling || null);
+            else box.insertBefore(t, box.firstChild);
+        }
+    };
+
+    /* 4. 筛选入口：最近更新 / 我的收藏 / 最近看过 + 标签叠加 */
+    const _apply = applyFiltersAndRender;
+    applyFiltersAndRender = function () {
+        _apply();
+        if (tagSel.length) {
+            filteredDataAll = filteredDataAll.filter(it => {
+                const ts = tagsOf(it.id);
+                return tagSel.every(t => ts.indexOf(t) >= 0);
+            });
+            currentPage = 1;
+            renderPaginationAndList();
+        }
+        if (favMode) {
+            let ids;
+            if (favMode === 'fav') ids = favs;
+            else if (favMode === 'rec') ids = recents;
+            else ids = meta.new || [];
+            const set = {};
+            ids.forEach(x => { set[x] = 1; });
+            filteredDataAll = filteredDataAll.filter(it => set[it.id]);
+            currentPage = 1;
+            renderPaginationAndList();
+        }
+        syncChips();
+    };
+
+    /* 5. 标签可以叠加：点多个标签 = 同时满足（取交集），再点一次取消 */
+    const _rtc = renderTagCloud;
+    renderTagCloud = function () {
+        _rtc();
+        markSel();
+    };
+    function markSel() {
+        const box = document.getElementById('tagCloud');
+        if (!box) return;
+        box.querySelectorAll('.tag-chip').forEach(el => {
+            const t = el.dataset.tag;
+            if (!t) return;
+            el.classList.toggle('sel', tagSel.indexOf(t) >= 0);
+        });
+    }
+    window.toggleTag = function (t) {
+        const i = tagSel.indexOf(t);
+        if (i >= 0) tagSel.splice(i, 1); else tagSel.push(t);
+        try { activeTag = ''; } catch (e) {}
+        currentPage = 1;
+        renderTagCloud();
+        applyFiltersAndRender();
+    };
+
+    /* 6. 顶部「更新日期」：update.txt 由 Cloudflare 构建命令按当天生成，优先用它；取不到再用 site_data 里的最新入库日期 */
+    function paintDate() {
+        const t = String(window.__updTxt || '').trim();
+        const a1 = /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : '';
+        const a2 = (meta && meta.updated) || '';
+        const best = [a1, a2].filter(Boolean).sort().pop();
+        if (!best) return;
+        const a = document.getElementById('headerDate');
+        if (a) a.innerText = '🗓 更新 ' + best;
+        const b = document.getElementById('updateTime');
+        if (b) b.innerText = '数据更新于：' + best;
+    }
+    fetch('update.txt?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.text() : '')
+        .then(t => { window.__updTxt = t; paintDate(); })
+        .catch(() => {});
+    fetch('site_data.json', { cache: 'default' })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+            if (!d || !d._meta) return;
+            meta = d._meta;
+            paintDate();
+            syncChips();
+        })
+        .catch(() => {});
+
+    let bar = null;
+    function buildBar() {
+        const box = document.getElementById('tagCloud');
+        if (!box || !box.parentNode) { setTimeout(buildBar, 400); return; }
+        if (document.getElementById('tlFavBar')) { bar = document.getElementById('tlFavBar'); return; }
+        bar = document.createElement('div');
+        bar.id = 'tlFavBar';
+        bar.className = 'tl-favbar';
+        bar.innerHTML = '<span class="tag-chip" data-m="new">🆕 最近更新 <span class="cnt"></span></span>'
+                      + '<span class="tag-chip" data-m="fav">⭐ 我的收藏 <span class="cnt"></span></span>'
+                      + '<span class="tag-chip" data-m="rec">🕘 最近看过 <span class="cnt"></span></span>';
+        bar.addEventListener('click', function (e) {
+            const el = e.target.closest('[data-m]');
+            if (!el) return;
+            const m = el.dataset.m;
+            favMode = (favMode === m) ? '' : m;
+            currentPage = 1;
+            applyFiltersAndRender();
+        });
+        box.parentNode.insertBefore(bar, box.nextSibling);
+        syncChips();
+    }
+    function syncChips() {
+        if (!bar) return;
+        bar.querySelectorAll('[data-m]').forEach(el => {
+            const m = el.dataset.m;
+            let n = 0;
+            if (m === 'fav') n = favs.length;
+            else if (m === 'rec') n = recents.length;
+            else n = (meta.new || []).length;
+            const cnt = el.querySelector('.cnt');
+            if (cnt) cnt.textContent = n;
+            el.classList.toggle('on', favMode === m);
+            el.classList.toggle('active', favMode === m);
+        });
+    }
+    setTimeout(buildBar, 600);
+    document.addEventListener('click', function () {
+        setTimeout(function () { if (!document.getElementById('tlFavBar')) buildBar(); }, 500);
+        setTimeout(syncChips, 300);
+    });
+})();
 </script>
 
 </body>
