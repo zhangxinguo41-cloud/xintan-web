@@ -1774,7 +1774,7 @@
         bar = document.createElement('div');
         bar.id = 'tlFavBar';
         bar.className = 'tl-favbar';
-        bar.innerHTML = '<span class="tag-chip" data-m="new">🆕 最近更新 <span class="cnt"></span></span>'
+        bar.innerHTML = '<span class="tag-chip" data-m="new">🆕 最新收录 <span class="cnt"></span></span>'
                       + '<span class="tag-chip" data-m="fav">⭐ 我的收藏 <span class="cnt"></span></span>'
                       + '<span class="tag-chip" data-m="rec">🕘 最近看过 <span class="cnt"></span></span>';
         bar.addEventListener('click', function (e) {
@@ -1901,12 +1901,12 @@
         .tl-favbar .tag-chip { font-size: .7rem; padding: 4px 8px; }
 
         /* 标签云 + 收藏栏：两行网格，标签行与视图按钮同行 */
-        .view-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tags vs" "fav fav"; gap: 6px; margin-bottom: 10px; }
-        .tag-cloud { grid-area: tags; flex: 1 1 auto; width: auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; max-height: none; padding: 2px 2px 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-        .tag-cloud::-webkit-scrollbar { display: none; }
+        .view-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tags vs" "fav fav"; gap: 8px; margin-bottom: 10px; align-items: start; }
+        /* 标签：换行平铺，看得清也不用横滑 */
+        .tag-cloud { grid-area: tags; flex: 1 1 auto; width: auto; min-width: 0; flex-wrap: wrap; overflow: visible; max-height: none; gap: 6px 7px; padding: 2px 1px 0; }
         .tag-cloud > * { flex: 0 0 auto; }
-        .tag-more { display: none; }
-        .tag-chip { font-size: .7rem; padding: 4px 8px; }
+        .tag-more { display: block; flex: 1 0 100%; text-align: left; font-size: .72rem; padding: 8px 2px 2px; color: #2563eb; }
+        .tag-chip { font-size: .72rem; padding: 5px 9px; }
         .view-switch { grid-area: vs; align-self: center; flex: 0 0 auto; }
         .view-btn { font-size: .72rem; padding: 4px 9px; }
         .tl-favbar { grid-area: fav; flex: 1 1 auto; margin-top: 0; }
@@ -2005,6 +2005,7 @@
             if (!d || !d._meta) return null;
             META = d._meta;
             META.d = META.d || {};
+            NEW_SET = null;
             var today = Math.floor(Date.now() / DAY);
             var up = dayNo(META.updated);
             baseDay = Math.max(today, isNaN(up) ? 0 : up);
@@ -2012,58 +2013,97 @@
         }).catch(function () { return null; });
     }
 
-    /* ===== 1. 最近更新：横向卡片 ===== */
+    /* ===== 1. 最新更新（新收录，取 _meta.new）+ 最近更新（版本更新，取 _meta.d 里不在 new 的近期条目） ===== */
     var mountedRecent = false;
+    var NEW_SET = null;
+    function newSet() {
+        if (!NEW_SET) {
+            NEW_SET = {};
+            (META.new || []).forEach(function (x) { NEW_SET[String(x).toUpperCase()] = 1; });
+        }
+        return NEW_SET;
+    }
+
+    function tlrItemHtml(r, flagText, flagCls) {
+        var it = r.it;
+        var nm = String(it.name || '').replace(/\s*[\/\|]\s*/g, ' / ');
+        var cover = String(it.cover || '').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
+        return '<button class="tlr-item" type="button" data-id="' + escAttr(it.id) + '" title="' + escAttr(fmtYMD(r.day) + ' · ' + relText(r.ago)) + '">'
+            + '<span class="tlr-top"><span class="tlr-code">' + escHtml(it.id) + '</span>'
+            + (cover ? '<img class="tlr-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + cover + '" alt="">' : '')
+            + '</span>'
+            + '<span class="tlr-name">' + escHtml(nm) + '</span>'
+            + '<span class="tlr-flag ' + flagCls + '">' + flagText + '</span>'
+            + '<span class="tlr-at">' + fmtMD(r.day) + ' · ' + relText(r.ago) + '</span>'
+            + '</button>';
+    }
+
+    function ensureTlrBox(anchor, id, title, beforeNode) {
+        var box = document.getElementById(id);
+        if (box) { return box; }
+        box = document.createElement('div');
+        box.id = id;
+        box.className = 'tlr-box';
+        box.innerHTML = '<div class="tlr-head"><span class="tlr-title">' + title + '</span><span class="tlr-info"></span></div><div class="tlr-list"></div>';
+        box.hidden = true;
+        anchor.parentNode.insertBefore(box, beforeNode || anchor.nextSibling);
+        box.addEventListener('click', function (e) {
+            var b = e.target.closest('.tlr-item');
+            if (!b) { return; }
+            var d = b.getAttribute('data-id');
+            if (d && typeof openDetail === 'function') { openDetail(d); }
+        });
+        return box;
+    }
+
+    function fillTlr(box, rows, flagText, flagCls, infoText) {
+        var list = box.querySelector('.tlr-list');
+        var info = box.querySelector('.tlr-info');
+        if (!list) { return; }
+        if (!rows.length) { box.hidden = true; return; }
+        var shown = rows.slice(0, RECENT_LIMIT);
+        list.innerHTML = shown.map(function (r) { return tlrItemHtml(r, flagText, flagCls); }).join('');
+        info.textContent = infoText(rows.length, shown.length);
+        box.hidden = false;
+    }
+
     function renderRecent() {
         var host = document.getElementById('letterTags');
         if (!host || !host.parentNode) { return; }
-        var box = document.getElementById('tlrBox');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'tlrBox';
-            box.className = 'tlr-box';
-            box.innerHTML = '<div class="tlr-head"><span class="tlr-title">🆕 最近更新</span><span class="tlr-info" id="tlrInfo"></span></div><div class="tlr-list" id="tlrList"></div>';
-            box.hidden = true;
-            host.parentNode.insertBefore(box, host.nextSibling);
-            box.addEventListener('click', function (e) {
-                var b = e.target.closest('.tlr-item');
-                if (!b) return;
-                var id = b.getAttribute('data-id');
-                if (id && typeof openDetail === 'function') openDetail(id);
-            });
-            mountedRecent = true;
-        }
-        var list = document.getElementById('tlrList');
-        var info = document.getElementById('tlrInfo');
-        if (!list) return;
-        var rows = [];
-        (typeof gameData !== 'undefined' && gameData ? gameData : []).forEach(function (it) {
-            var n = agoOf(it.id);
-            if (!isNaN(n) && n >= 0 && n < RECENT_DAYS) rows.push({ it: it, day: updDayOf(it.id), ago: n });
+        var data = (typeof gameData !== 'undefined' && gameData) ? gameData : [];
+        var ns = newSet();
+        /* 建站那天的批量导入不算「改版本」，只认首日之后有变动的 */
+        var days = [];
+        Object.keys(META.d || {}).forEach(function (k) {
+            var v = dayNo(META.d[k]);
+            if (!isNaN(v)) { days.push(v); }
         });
-        if (!rows.length) { box.hidden = true; return; }
-        rows.sort(function (a, b) { return b.day - a.day || String(a.it.id).localeCompare(String(b.it.id), undefined, { numeric: true }); });
-        var shown = rows.slice(0, RECENT_LIMIT);
-        list.innerHTML = shown.map(function (r) {
-            var it = r.it;
-            var nm = String(it.name || '').replace(/\s*[\/\|]\s*/g, ' / ');
-            var cover = String(it.cover || '').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
-            var flag = r.ago < FRESH_DAYS
-                ? '<span class="tlr-flag new">🆕 新收录</span>'
-                : '<span class="tlr-flag ver">📦 版本更新</span>';
-            return '<button class="tlr-item" type="button" data-id="' + escAttr(it.id) + '" title="' + escAttr(fmtYMD(r.day) + ' · ' + relText(r.ago)) + '">'
-                + '<span class="tlr-top"><span class="tlr-code">' + escHtml(it.id) + '</span>'
-                + (cover ? '<img class="tlr-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + cover + '" alt="">' : '')
-                + '</span>'
-                + '<span class="tlr-name">' + escHtml(nm) + '</span>'
-                + flag
-                + '<span class="tlr-at">' + fmtMD(r.day) + ' · ' + relText(r.ago) + '</span>'
-                + '</button>';
-        }).join('');
-        info.textContent = rows.length <= shown.length
-            ? '近 ' + RECENT_DAYS + ' 天更新 ' + rows.length + ' 款'
-            : '按更新时间倒序 · 先看最新 ' + shown.length + ' 款';
-        box.hidden = false;
+        var firstDay = days.length ? Math.min.apply(null, days) : NaN;
+        var fresh = [], ver = [];
+        data.forEach(function (it) {
+            var d = updDayOf(it.id);
+            if (isNaN(d)) { return; }
+            var row = { it: it, day: d, ago: baseDay - d };
+            if (ns[String(it.id).toUpperCase()]) { fresh.push(row); }
+            else if (!isNaN(firstDay) && d > firstDay && row.ago >= 0 && row.ago < RECENT_DAYS) { ver.push(row); }
+        });
+        var byDay = function (a, b) {
+            return b.day - a.day || String(a.it.id).localeCompare(String(b.it.id), undefined, { numeric: true });
+        };
+        fresh.sort(byDay);
+        ver.sort(byDay);
+
+        /* 最新的那批（新收录）在上，改过版本的在下面 */
+        var boxVer = ensureTlrBox(host, 'tlrBoxVer', '📦 最近更新');
+        var boxNew = ensureTlrBox(host, 'tlrBoxNew', '🆕 最新更新', host.nextSibling);
+
+        fillTlr(boxVer, ver, '📦 版本更新', 'ver', function (n, s) {
+            return '近 ' + RECENT_DAYS + ' 天改过版本 ' + n + ' 款' + (n > s ? ' · 显示前 ' + s + ' 款' : '');
+        });
+        fillTlr(boxNew, fresh, '🆕 新收录', 'new', function (n, s) {
+            return '这批新收录 ' + n + ' 款' + (n > s ? ' · 显示前 ' + s + ' 款' : '');
+        });
+        mountedRecent = true;
     }
 
     /* ===== 2. 目录行 / 封面卡：加「更新 MM-DD」徽章 ===== */
@@ -2071,13 +2111,20 @@
         var n = agoOf(id);
         if (isNaN(n)) return null;
         var d = updDayOf(id);
+        var isNew = !!newSet()[String(id).toUpperCase()];
         var span = document.createElement('span');
-        span.className = 'tlr-badge' + (n <= 0 ? ' today' : '');
         var yy = new Date(d * DAY).getUTCFullYear();
         var nowY = new Date().getFullYear();
         var label = (yy === nowY) ? fmtMD(d) : String(yy).slice(2) + '-' + fmtMD(d);
-        span.textContent = n <= 0 ? '今天更新' : '更新 ' + label;
-        span.title = '最近更新：' + fmtYMD(d) + '（' + relText(n) + '）';
+        if (isNew) {
+            span.className = 'tlr-badge new';
+            span.textContent = '🆕 新收录';
+            span.title = '本次新收录：' + fmtYMD(d);
+        } else {
+            span.className = 'tlr-badge' + (n <= 0 ? ' today' : '');
+            span.textContent = n <= 0 ? '今天更新' : '更新 ' + label;
+            span.title = '更新日期：' + fmtYMD(d) + '（' + relText(n) + '）';
+        }
         return span;
     }
     function decorateBadges() {
@@ -2128,7 +2175,7 @@
     /* ===== 4. 标签云：默认多显示 + 清空按钮 ===== */
     try {
         if (typeof tagShown !== 'undefined') {
-            tagShown = (window.matchMedia && window.matchMedia('(max-width:640px)').matches) ? 60 : 18;
+            tagShown = 18;   /* 手机端同样只平铺常用 18 个，其余点「更多标签」展开，一屏不被标签占满 */
         }
     } catch (e) {}
     var _rtc = renderTagCloud;
@@ -2162,7 +2209,7 @@
         }
     };
 
-    /* ===== 5. 排序按钮：🕒 最新更新 ===== */
+    /* ===== 5. 排序按钮：🕒 更新时间 ===== */
     var timeSort = false;
     function addSortBtn() {
         var hdr = document.querySelector('#games .list-header');
@@ -2173,11 +2220,11 @@
         b.id = 'tlrTimeBtn';
         b.type = 'button';
         b.className = 'sort-btn';
-        b.textContent = '🕒 最新更新';
-        b.title = '按最近更新日期排序';
+        b.textContent = '🕒 更新时间';
+        b.title = '按更新日期排序';
         b.onclick = function () {
             timeSort = !timeSort;
-            b.textContent = timeSort ? '🕒 最新更新 ✓' : '🕒 最新更新';
+            b.textContent = timeSort ? '🕒 更新时间 ✓' : '🕒 更新时间';
             b.style.background = timeSort ? '#2563eb' : '';
             b.style.color = timeSort ? '#fff' : '';
             if (typeof favMode !== 'undefined') { /* 不动原有筛选 */ }
