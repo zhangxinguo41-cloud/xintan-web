@@ -76,7 +76,7 @@
         .sort-btn:hover { background: #dbeafe; }
 
         .game-list { list-style: none; }
-        .game-item { padding: 12px; border-bottom: 1px solid #f3f4f6; display: flex; flex-direction: column; gap: 4px; }
+        .game-item { padding: 12px; border-bottom: 1px solid #f3f4f6; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
         .game-item:hover { background: #f9fafb; }
         .game-id { color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-block; width: fit-content; transition: 0.2s; }
         .game-id:hover { background: #dbeafe; }
@@ -1080,14 +1080,31 @@
             const noteText = item.note ? (item.note.startsWith('(') || item.note.startsWith('（') ? item.note : `(${item.note})`) : '';
             const coverUrl = (item.cover || '').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
             const coverHtml = coverUrl
-                ? `<img class="game-cover" src="${coverUrl}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="showCover(this.src)" onerror="this.style.display='none'">`
+                ? `<img class="game-cover" src="${coverUrl}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="event.stopPropagation();showCover(this.src)" onerror="this.style.display='none'">`
                 : '';
             const li = document.createElement('li');
             li.className = 'game-item';
-            li.innerHTML = `<div class="game-row">${coverHtml}<div class="game-main"><div><span class="game-id" title="点击复制序号" onclick="copyText('${item.id}')">${item.id}</span></div><div class="game-name">${formattedName}</div><div class="game-ver">${noteText}</div></div></div>`;
+            li.onclick = function () { openDetail(item.id); };
+            li.innerHTML = `<div class="game-row">${coverHtml}<div class="game-main"><div><span class="game-id" title="点击复制序号" onclick="event.stopPropagation();copyText('${item.id}')">${item.id}</span></div><div class="game-name">${formattedName}</div><div class="game-ver">${noteText}</div></div></div>`;
             listContainer.appendChild(li);
         });
     }
+
+    /* 列表整行点开简介：用事件委托兜底，避免重建列表后丢失绑定 */
+    function bindListClick() {
+        const listBox = document.getElementById('gameList');
+        if (!listBox || listBox.dataset.clickBound) return;
+        listBox.dataset.clickBound = '1';
+        listBox.addEventListener('click', function (e) {
+            const li = e.target.closest('li.game-item');
+            if (!li) return;
+            if (e.target.closest('.game-id, .game-cover, .row-fav')) return;
+            const idEl = li.querySelector('.game-id');
+            if (idEl) openDetail(idEl.textContent.trim());
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindListClick);
+    else bindListClick();
 
     function jumpToPage(page) {
         currentPage = page;
@@ -1614,7 +1631,7 @@
                 b.className = 'gcard-fav' + (isFav(id) ? ' on' : '');
                 b.textContent = '★';
                 b.title = '收藏';
-                b.onclick = function (e) { toggleFav(id, e); b.classList.toggle('on', isFav(id)); };
+                b.onclick = function (e) { e.stopPropagation(); toggleFav(id, e); b.classList.toggle('on', isFav(id)); };
                 card.appendChild(b);
             }
         });
@@ -1653,7 +1670,7 @@
                 b.textContent = '★';
                 b.title = '收藏';
                 b.style.alignSelf = 'flex-start';
-                b.onclick = function (e) { toggleFav(id, e); b.classList.toggle('on', isFav(id)); };
+                b.onclick = function (e) { e.stopPropagation(); toggleFav(id, e); b.classList.toggle('on', isFav(id)); };
                 main.appendChild(b);
             }
         });
@@ -2386,7 +2403,7 @@
         h += '</div>';
         var desc = String(info.i || '').trim();
         if (!desc && info.u) desc = String(info.u).trim();
-        if (desc) h += '<details class="dx-desc"><summary>展开简介 ▾</summary><div class="dx-desc-body">' + dxEsc(desc) + '</div></details>';
+        if (desc) h += '<details class="dx-desc" open><summary>游戏简介 ▾</summary><div class="dx-desc-body">' + dxEsc(desc) + '</div></details>';
         h += '</div>';
 
         box.className = 'detail-box dx-box';
