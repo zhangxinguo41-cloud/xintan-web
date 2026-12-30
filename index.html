@@ -1825,5 +1825,644 @@
 })();
 </script>
 
+<!-- ===== 增量添加（2026-12-29）：参考 bwhy 增强 最近更新 / 更新时间 / 标签 ===== -->
+<style>
+    /* 最近更新：横向卡片区块 */
+    .tlr-box { margin: 0 0 14px; border: 1px solid #e6ebf5; border-radius: 14px; background: linear-gradient(180deg,#f8fbff,#fff); padding: 12px 12px 6px; }
+    .tlr-box[hidden] { display: none; }
+    .tlr-head { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+    .tlr-title { font-size: .92rem; font-weight: 800; color: #1e293b; }
+    .tlr-info { font-size: .72rem; color: #8b98a8; }
+    .tlr-list { display: flex; gap: 9px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+    .tlr-list::-webkit-scrollbar { height: 6px; }
+    .tlr-list::-webkit-scrollbar-thumb { background: #c9d8f5; border-radius: 6px; }
+    .tlr-item { flex: 0 0 158px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 5px; text-align: left; border: 1px solid #e5e9f2; border-radius: 12px; background: #fff; padding: 8px; cursor: pointer; transition: .15s; font-family: inherit; }
+    .tlr-item:hover { border-color: #93c5fd; box-shadow: 0 4px 12px rgba(37,99,235,.10); transform: translateY(-1px); }
+    .tlr-top { display: flex; align-items: center; gap: 6px; }
+    .tlr-code { font-family: Consolas, "Courier New", monospace; font-size: .72rem; font-weight: 700; color: #2563eb; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+    .tlr-cover { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex: 0 0 34px; background: #f1f5f9; }
+    .tlr-name { font-size: .76rem; color: #1f2937; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.1em; }
+    .tlr-flag { font-size: .62rem; padding: 1px 6px; border-radius: 999px; align-self: flex-start; font-weight: 700; }
+    .tlr-flag.new { background: #dcfce7; color: #15803d; }
+    .tlr-flag.ver { background: #eff6ff; color: #1d4ed8; }
+    .tlr-at { font-size: .66rem; color: #94a3b8; }
+    /* 目录行 / 封面卡上的「更新」小徽章 */
+    .tlr-badge { display: inline-block; font-size: .62rem; color: #0369a1; background: #e0f2fe; border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: middle; white-space: nowrap; align-self: flex-start; width: fit-content; flex: 0 0 auto; }
+    .tlr-badge.today { background: #dcfce7; color: #15803d; font-weight: 700; }
+    .game-main > .tlr-badge { margin-left: 0; }
+    /* 标签区：清空按钮 */
+    .tlr-tagtools { display: inline-flex; gap: 6px; align-items: center; margin-left: 6px; }
+    .tlr-btn { font-size: .7rem; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 3px 9px; cursor: pointer; font-family: inherit; }
+    .tlr-btn:hover { border-color: #93c5fd; color: #2563eb; }
+    @media (max-width: 480px) {
+        .tlr-item { flex: 0 0 132px; }
+        .tlr-name { font-size: .72rem; }
+    }
+
+    /* 标签云整块展开（40 个标签桌面默认 18 个 + 「更多」，手机上横滑看全部） */
+    .tag-cloud { max-height: none; }
+
+    /* ===== 手机端（≤640px）：每个筛选区压成一行横滑，不再堆成一坨 ===== */
+    @media (max-width: 640px) {
+        body { padding: 1rem .5rem 4rem; overflow-x: hidden; }
+        .container { max-width: 100%; }
+        .header { margin-bottom: 1rem; }
+        .header h1 { font-size: 1.5rem; margin-bottom: .3rem; }
+        .header .subtitle { font-size: .76rem; margin-bottom: .6rem; }
+        .header-tags { gap: 5px; padding: 0 2px; flex-wrap: wrap !important; }
+        .header-tags span { font-size: .64rem; padding: 3px 8px; gap: 3px; flex: 0 0 auto; }
+
+        /* 顶部导航：一行横滑 */
+        .nav-bar { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-bottom: 1rem; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .nav-bar::-webkit-scrollbar { display: none; }
+        .nav-bar button { flex: 0 0 auto; padding: 8px 14px; font-size: .82rem; }
+
+        .card { padding: 14px 12px; border-radius: 16px; margin-bottom: 12px; }
+        .card-title { font-size: 1.02rem; margin-bottom: .8rem; padding-bottom: .6rem; }
+        .desc-text { font-size: .78rem; margin-bottom: 10px; }
+
+        /* 分类栏：一行横滑 + 「编号」折叠入口 */
+        #categoryTags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-bottom: 8px; }
+        #categoryTags::-webkit-scrollbar { display: none; }
+        #categoryTags > * { flex: 0 0 auto; }
+        .filter-btn { font-size: .78rem; padding: 5px 10px; }
+        .filter-label { flex: 0 0 auto; font-size: .78rem; }
+        .tlr-letter-toggle { background: #eef2ff !important; color: #4338ca !important; border: 1px solid #e0e7ff !important; position: sticky; right: 0; z-index: 2; box-shadow: -6px 0 6px -4px rgba(15,23,42,.18); }
+
+        /* 编号栏：默认收起，点「编号」展开；展开后一行横滑 */
+        #letterTags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-bottom: 8px; }
+        #letterTags::-webkit-scrollbar { display: none; }
+        #letterTags > * { flex: 0 0 auto; }
+
+        /* 收藏/最近更新/最近看过：一行横滑 */
+        .tl-favbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 5px; margin-top: 6px; }
+        .tl-favbar::-webkit-scrollbar { display: none; }
+        .tl-favbar > * { flex: 0 0 auto; }
+        .tl-favbar .tag-chip { font-size: .7rem; padding: 4px 8px; }
+
+        /* 标签云 + 收藏栏：两行网格，标签行与视图按钮同行 */
+        .view-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tags vs" "fav fav"; gap: 6px; margin-bottom: 10px; }
+        .tag-cloud { grid-area: tags; flex: 1 1 auto; width: auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; max-height: none; padding: 2px 2px 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .tag-cloud::-webkit-scrollbar { display: none; }
+        .tag-cloud > * { flex: 0 0 auto; }
+        .tag-more { display: none; }
+        .tag-chip { font-size: .7rem; padding: 4px 8px; }
+        .view-switch { grid-area: vs; align-self: center; flex: 0 0 auto; }
+        .view-btn { font-size: .72rem; padding: 4px 9px; }
+        .tl-favbar { grid-area: fav; flex: 1 1 auto; margin-top: 0; }
+
+        /* 列表头一行装下 */
+        .list-header { font-size: .76rem; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; row-gap: 5px; }
+        .list-header > div { gap: 6px !important; }
+        .list-header > div > span { display: none; }
+        .sort-btn { font-size: .7rem; padding: 3px 7px; }
+        .top-tools { margin-bottom: 8px; }
+        .update-time { font-size: .7rem; padding: 3px 8px; }
+        .search-box { padding: 10px 36px 10px 12px; font-size: .86rem; }
+
+        /* 最近更新区块：更矮、卡片更小 */
+        .tlr-box { padding: 9px 8px 2px; border-radius: 12px; margin-bottom: 10px; }
+        .tlr-head { gap: 6px; margin-bottom: 6px; }
+        .tlr-title { font-size: .82rem; }
+        .tlr-info { font-size: .63rem; }
+        .tlr-list { gap: 7px; }
+        .tlr-item { flex: 0 0 122px; padding: 6px; gap: 4px; border-radius: 10px; }
+        .tlr-code { font-size: .64rem; padding: 0 4px; }
+        .tlr-cover { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 5px; }
+        .tlr-name { font-size: .68rem; min-height: 1.9em; }
+        .tlr-flag { font-size: .56rem; padding: 0 5px; }
+        .tlr-at { font-size: .6rem; }
+
+        /* 列表行更紧凑 */
+        .game-item { padding: 9px 3px; }
+        .game-row { gap: 9px; }
+        .game-cover { width: 52px; height: 52px; }
+        .game-name { font-size: .88rem; line-height: 1.4; }
+        .game-ver { font-size: .72rem; margin-top: 2px; }
+        .game-id { font-size: .7rem; padding: 1px 6px; }
+        .tlr-badge { font-size: .56rem; padding: 0 4px; margin-left: 4px; }
+
+        /* 封面墙列更密 */
+        .grid-wrap { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; gap: 8px; }
+
+        /* 详情弹窗接近全屏 */
+        .detail-modal { padding: 6px; }
+        .detail-box { max-width: 100%; max-height: 93vh; border-radius: 12px; padding: 14px 12px 18px; }
+        .detail-title { font-size: 1rem; }
+        .detail-text { font-size: .82rem; }
+
+        .page-btn { min-width: 28px; height: 28px; font-size: .76rem; }
+    }
+</style>
+<script>
+(function () {
+    'use strict';
+    var DAY = 86400000;
+    var RECENT_DAYS  = 14;   /* 「最近」窗口：基准日往前多少天 */
+    var RECENT_LIMIT = 24;   /* 横向最多显示几张卡 */
+    var FRESH_DAYS   = 30;   /* N 天内算「🆕 新收录」，超过算「📦 版本更新」 */
+
+    var META = { updated: '', new: [], d: {} };
+    var baseDay = Math.floor(Date.now() / DAY);
+
+    function dayNo(s) {
+        var m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(String(s || '').trim());
+        if (!m) return NaN;
+        return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
+    }
+    /* 从「版本/日期」字段里认 2026-04-21 / 2026年4月21日 / 20260421 三种写法 */
+    function dayFromVer(s) {
+        s = String(s || '');
+        var m = /(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/.exec(s);
+        if (m) return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
+        m = /(20\d{2})(\d{2})(\d{2})/.exec(s);
+        if (m) return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
+        return NaN;
+    }
+    function fmtMD(day) {
+        var d = new Date(day * DAY);
+        return ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+    }
+    function fmtYMD(day) {
+        var d = new Date(day * DAY);
+        return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+    }
+    function relText(n) { return n <= 0 ? '今天' : (n === 1 ? '昨天' : n + ' 天前'); }
+
+    /* 每款游戏的「更新时间」= 入库日期 与 版本/日期 里写的日期 取较晚者 */
+    function updDayOf(id) {
+        var inDay = dayNo((META.d || {})[id]);
+        var info = (typeof siteInfo !== 'undefined' && siteInfo[id]) || {};
+        var verDay = dayFromVer(info.v);
+        if (isNaN(inDay)) return verDay;
+        if (isNaN(verDay)) return inDay;
+        return Math.max(inDay, verDay);
+    }
+    function agoOf(id) { var d = updDayOf(id); return isNaN(d) ? NaN : baseDay - d; }
+
+    function loadMeta() {
+        return fetch('site_data.json', { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (!d || !d._meta) return null;
+            META = d._meta;
+            META.d = META.d || {};
+            var today = Math.floor(Date.now() / DAY);
+            var up = dayNo(META.updated);
+            baseDay = Math.max(today, isNaN(up) ? 0 : up);
+            return META;
+        }).catch(function () { return null; });
+    }
+
+    /* ===== 1. 最近更新：横向卡片 ===== */
+    var mountedRecent = false;
+    function renderRecent() {
+        var host = document.getElementById('letterTags');
+        if (!host || !host.parentNode) { return; }
+        var box = document.getElementById('tlrBox');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'tlrBox';
+            box.className = 'tlr-box';
+            box.innerHTML = '<div class="tlr-head"><span class="tlr-title">🆕 最近更新</span><span class="tlr-info" id="tlrInfo"></span></div><div class="tlr-list" id="tlrList"></div>';
+            box.hidden = true;
+            host.parentNode.insertBefore(box, host.nextSibling);
+            box.addEventListener('click', function (e) {
+                var b = e.target.closest('.tlr-item');
+                if (!b) return;
+                var id = b.getAttribute('data-id');
+                if (id && typeof openDetail === 'function') openDetail(id);
+            });
+            mountedRecent = true;
+        }
+        var list = document.getElementById('tlrList');
+        var info = document.getElementById('tlrInfo');
+        if (!list) return;
+        var rows = [];
+        (typeof gameData !== 'undefined' && gameData ? gameData : []).forEach(function (it) {
+            var n = agoOf(it.id);
+            if (!isNaN(n) && n >= 0 && n < RECENT_DAYS) rows.push({ it: it, day: updDayOf(it.id), ago: n });
+        });
+        if (!rows.length) { box.hidden = true; return; }
+        rows.sort(function (a, b) { return b.day - a.day || String(a.it.id).localeCompare(String(b.it.id), undefined, { numeric: true }); });
+        var shown = rows.slice(0, RECENT_LIMIT);
+        list.innerHTML = shown.map(function (r) {
+            var it = r.it;
+            var nm = String(it.name || '').replace(/\s*[\/\|]\s*/g, ' / ');
+            var cover = String(it.cover || '').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
+            var flag = r.ago < FRESH_DAYS
+                ? '<span class="tlr-flag new">🆕 新收录</span>'
+                : '<span class="tlr-flag ver">📦 版本更新</span>';
+            return '<button class="tlr-item" type="button" data-id="' + escAttr(it.id) + '" title="' + escAttr(fmtYMD(r.day) + ' · ' + relText(r.ago)) + '">'
+                + '<span class="tlr-top"><span class="tlr-code">' + escHtml(it.id) + '</span>'
+                + (cover ? '<img class="tlr-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + cover + '" alt="">' : '')
+                + '</span>'
+                + '<span class="tlr-name">' + escHtml(nm) + '</span>'
+                + flag
+                + '<span class="tlr-at">' + fmtMD(r.day) + ' · ' + relText(r.ago) + '</span>'
+                + '</button>';
+        }).join('');
+        info.textContent = rows.length <= shown.length
+            ? '近 ' + RECENT_DAYS + ' 天更新 ' + rows.length + ' 款'
+            : '按更新时间倒序 · 先看最新 ' + shown.length + ' 款';
+        box.hidden = false;
+    }
+
+    /* ===== 2. 目录行 / 封面卡：加「更新 MM-DD」徽章 ===== */
+    function badgeFor(id) {
+        var n = agoOf(id);
+        if (isNaN(n)) return null;
+        var d = updDayOf(id);
+        var span = document.createElement('span');
+        span.className = 'tlr-badge' + (n <= 0 ? ' today' : '');
+        var yy = new Date(d * DAY).getUTCFullYear();
+        var nowY = new Date().getFullYear();
+        var label = (yy === nowY) ? fmtMD(d) : String(yy).slice(2) + '-' + fmtMD(d);
+        span.textContent = n <= 0 ? '今天更新' : '更新 ' + label;
+        span.title = '最近更新：' + fmtYMD(d) + '（' + relText(n) + '）';
+        return span;
+    }
+    function decorateBadges() {
+        var list = document.getElementById('gameList');
+        if (list) {
+            Array.prototype.forEach.call(list.querySelectorAll('.game-item'), function (li) {
+                if (li.querySelector('.tlr-badge')) return;
+                var idEl = li.querySelector('.game-id');
+                if (!idEl) return;
+                var id = (idEl.textContent || '').trim();
+                var b = badgeFor(id);
+                if (!b) return;
+                var anchor = li.querySelector('.game-name') || idEl;
+                if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling);
+            });
+        }
+        var grid = document.getElementById('gridList');
+        if (grid) {
+            Array.prototype.forEach.call(grid.querySelectorAll('.gcard'), function (card) {
+                if (card.querySelector('.tlr-badge')) return;
+                var idEl = card.querySelector('.gcard-id');
+                if (!idEl) return;
+                var id = (idEl.textContent || '').trim();
+                var b = badgeFor(id);
+                if (!b) return;
+                var anchor = card.querySelector('.gcard-ver') || idEl;
+                if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling);
+            });
+        }
+    }
+    var _rpl = renderPaginationAndList;
+    renderPaginationAndList = function () { _rpl(); decorateBadges(); };
+
+    /* ===== 3. 详情：收录于 + 相对时间 ===== */
+    var _od = openDetail;
+    openDetail = function (id) {
+        _od(id);
+        var box = document.getElementById('detailBox');
+        if (!box) return;
+        var el = box.querySelector('.detail-first');
+        if (!el || el.dataset.rel === '1') return;
+        var n = agoOf(id), d = updDayOf(id);
+        if (isNaN(n) || isNaN(d)) return;
+        el.textContent = '🆕 收录于 ' + fmtYMD(d) + '（' + relText(n) + '）';
+        el.dataset.rel = '1';
+    };
+
+    /* ===== 4. 标签云：默认多显示 + 清空按钮 ===== */
+    try {
+        if (typeof tagShown !== 'undefined') {
+            tagShown = (window.matchMedia && window.matchMedia('(max-width:640px)').matches) ? 60 : 18;
+        }
+    } catch (e) {}
+    var _rtc = renderTagCloud;
+    renderTagCloud = function () {
+        _rtc();
+        var box = document.getElementById('tagCloud');
+        if (!box) return;
+        var hasSel = box.querySelector('.tag-chip.sel[data-tag]') || box.querySelector('.tag-chip.active[data-tag]');
+        var tools = box.querySelector('.tlr-tagtools');
+        if (hasSel && !tools) {
+            tools = document.createElement('span');
+            tools.className = 'tlr-tagtools';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tlr-btn';
+            btn.textContent = '✕ 清空标签';
+            btn.onclick = function () {
+                if (typeof window.toggleTag === 'function') {
+                    var sels = Array.prototype.slice.call(box.querySelectorAll('.tag-chip.sel[data-tag]'));
+                    sels.forEach(function (el) { window.toggleTag(el.dataset.tag); });
+                }
+                try { activeTag = ''; } catch (e) {}
+                currentPage = 1;
+                renderTagCloud();
+                applyFiltersAndRender();
+            };
+            tools.appendChild(btn);
+            box.appendChild(tools);
+        } else if (!hasSel && tools) {
+            tools.parentNode.removeChild(tools);
+        }
+    };
+
+    /* ===== 5. 排序按钮：🕒 最新更新 ===== */
+    var timeSort = false;
+    function addSortBtn() {
+        var hdr = document.querySelector('#games .list-header');
+        if (!hdr) { setTimeout(addSortBtn, 800); return; }
+        if (document.getElementById('tlrTimeBtn')) return;
+        var wrap = hdr.querySelector('div') || hdr;
+        var b = document.createElement('button');
+        b.id = 'tlrTimeBtn';
+        b.type = 'button';
+        b.className = 'sort-btn';
+        b.textContent = '🕒 最新更新';
+        b.title = '按最近更新日期排序';
+        b.onclick = function () {
+            timeSort = !timeSort;
+            b.textContent = timeSort ? '🕒 最新更新 ✓' : '🕒 最新更新';
+            b.style.background = timeSort ? '#2563eb' : '';
+            b.style.color = timeSort ? '#fff' : '';
+            if (typeof favMode !== 'undefined') { /* 不动原有筛选 */ }
+            currentPage = 1;
+            applyFiltersAndRender();
+        };
+        wrap.appendChild(b);
+    }
+    var _apply = applyFiltersAndRender;
+    applyFiltersAndRender = function () {
+        _apply();
+        if (timeSort) {
+            filteredDataAll.sort(function (a, b) {
+                var da = updDayOf(a.id), db = updDayOf(b.id);
+                var va = isNaN(da) ? -1e12 : da, vb = isNaN(db) ? -1e12 : db;
+                if (vb !== va) return vb - va;
+                return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+            });
+            currentPage = 1;
+            renderPaginationAndList();
+        }
+    };
+
+    /* ===== 6. 顶部日期 + 相对时间 ===== */
+    function paintRel() {
+        var el = document.getElementById('headerDate');
+        if (!el) return;
+        var m = /(\d{4}-\d{2}-\d{2})/.exec(String(el.innerText || ''));
+        if (!m) return;
+        var n = baseDay - dayNo(m[1]);
+        if (isNaN(n)) return;
+        var short = !!(window.matchMedia && window.matchMedia('(max-width:640px)').matches);
+        var want = '🗓 更新 ' + (short ? fmtMD(m[1]) : m[1]) + ' · ' + relText(n);
+        if (el.innerText !== want) el.innerText = want;
+    }
+
+    /* ===== 7. 手机端：编号栏默认收起，避免筛选区堆成好几行 ===== */
+    (function () {
+        if (!window.matchMedia) return;
+        var mq = window.matchMedia('(max-width: 640px)');
+        var open = false;
+        function apply() {
+            var cat = document.getElementById('categoryTags');
+            var letters = document.getElementById('letterTags');
+            if (!cat || !letters) { setTimeout(apply, 600); return; }
+            var btn = document.getElementById('tlrLetterToggle');
+            if (!mq.matches) {
+                if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+                letters.style.display = '';
+                return;
+            }
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'tlrLetterToggle';
+                btn.type = 'button';
+                btn.className = 'filter-btn tlr-letter-toggle';
+                btn.onclick = function () {
+                    open = !open;
+                    letters.style.display = open ? 'flex' : 'none';
+                    btn.textContent = open ? '编号 ⌃' : '编号 ⌄';
+                };
+                cat.appendChild(btn);
+            }
+            letters.style.display = open ? 'flex' : 'none';
+            btn.textContent = open ? '编号 ⌃' : '编号 ⌄';
+        }
+        apply();
+        if (typeof renderCategories === 'function') {
+            var _rc = renderCategories;
+            renderCategories = function () { _rc(); open = false; apply(); };
+        }
+        if (mq.addEventListener) mq.addEventListener('change', function () { open = false; apply(); });
+    })();
+
+    /* ===== 启动 ===== */
+    var tries = 0;
+    function waitGames(cb) {
+        if (typeof gameData !== 'undefined' && gameData && gameData.length) return cb();
+        if (++tries > 75) return;
+        setTimeout(function () { waitGames(cb); }, 400);
+    }
+    loadMeta().then(function () {
+        renderRecent();
+        paintRel();
+        try { renderTagCloud(); } catch (e) {}
+        try { applyFiltersAndRender(); } catch (e) {}
+        waitGames(function () {
+            renderRecent();
+            decorateBadges();
+        });
+    });
+    addSortBtn();
+    setTimeout(paintRel, 1800);
+    setTimeout(paintRel, 3600);
+    setTimeout(renderRecent, 2200);
+
+    /* ===== 8. 详情弹窗对齐 bwhy：封面大图 + 彩色字段行 + 简介折叠 ===== */
+    function dxEsc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function dxQ(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+    function dxRender(id) {
+        var item = null;
+        for (var i = 0; i < gameData.length; i++) { if (gameData[i].id === id) { item = gameData[i]; break; } }
+        if (!item) return;
+        var info = (typeof siteInfo !== 'undefined' && siteInfo && siteInfo[id]) || {};
+        var box = document.getElementById('detailBox');
+        var modal = document.getElementById('detailModal');
+        if (!box || !modal) return;
+
+        var name = String(item.name || '').replace(/\s*[\/\|]\s*/g, ' / ');
+        var cover = item.cover || '';
+        var tp = String(item.type || '').replace(/\s+/g, ' ').trim();
+        var plat = '';
+        if (/安卓/.test(tp)) plat = '安卓';
+        if (/电脑/.test(tp)) plat = plat ? '安卓 / PC' : 'PC';
+        var style = tp.replace(/电脑/g, '').replace(/安卓/g, '').replace(/\s+/g, ' ').trim();
+        if (!plat) plat = /^6/.test(id) ? '安卓 / PC' : 'PC';
+
+        var ver = String(info.v || '').replace(/[\s。.]+$/, '').trim();
+        var upd = updDayOf(id);
+        var inDay = dayNo((META.d || {})[id]);
+        var reg = isNaN(inDay) ? upd : inDay;
+        var tags = (info.t || []).filter(Boolean);
+        var circle = String(info.c || '').trim();
+        var on = false;
+        try { on = isFav(id); } catch (e) {}
+
+        var h = '';
+        h += '<button class="dx-close" onclick="closeDetail()" aria-label="关闭">✕</button>';
+        if (cover) h += '<div class="dx-hero"><img src="' + dxEsc(cover) + '" alt="' + dxEsc(name) + '" onclick="showCover(this.src)"></div>';
+        h += '<div class="dx-body' + (cover ? '' : ' dx-nohero') + '">';
+        h += '<div class="dx-head"><span class="dx-code" title="点击复制序号" onclick="copyText(\'' + dxQ(id) + '\')">' + dxEsc(id) + '</span>';
+        h += '<button class="dx-fav' + (on ? ' on' : '') + '">' + (on ? '★ 已收藏' : '☆ 收藏') + '</button></div>';
+        h += '<div class="dx-hint">点序号复制，去网盘搜索</div>';
+        h += '<div class="dx-title">' + dxEsc(name) + '</div>';
+        if (!isNaN(reg)) h += '<div class="dx-sub">🆕 收录于 ' + fmtYMD(reg) + ' · ' + relText(baseDay - reg) + '</div>';
+        h += '<div class="dx-rows">';
+        h += '<div class="dx-row"><span class="dx-lb lb-style">风格</span>';
+        if (style) h += '<span class="dx-v v-style">' + dxEsc(style) + '</span>';
+        h += '<span class="dx-v v-plat">' + dxEsc(plat) + '</span></div>';
+        if (ver || !isNaN(upd)) {
+            h += '<div class="dx-row"><span class="dx-lb lb-ver">' + (ver ? '版本' : '更新') + '</span>';
+            if (ver) h += '<span class="dx-v v-ver">' + dxEsc(ver) + '</span>';
+            if (!isNaN(upd)) h += '<span class="dx-v v-date">' + (ver ? '更新 ' : '') + fmtMD(upd) + (baseDay - upd <= 0 ? ' · 今天' : '') + '</span>';
+            h += '</div>';
+        }
+        if (circle) {
+            h += '<div class="dx-row"><span class="dx-lb lb-circle">社团</span>';
+            h += '<span class="dx-v v-circle" title="点这里看同社团的作品" onclick="__dxCircle(\'' + dxQ(circle) + '\')">' + dxEsc(circle) + '</span></div>';
+        }
+        if (tags.length) {
+            var th = tags.map(function (t) {
+                return '<span class="dx-tc" onclick="closeDetail();toggleTag(\'' + dxQ(t) + '\')">#' + dxEsc(t) + '</span>';
+            }).join('');
+            h += '<div class="dx-row"><span class="dx-lb lb-tag">标签</span><span class="dx-tags">' + th + '</span></div>';
+        }
+        h += '</div>';
+        var desc = String(info.i || '').trim();
+        if (!desc && info.u) desc = String(info.u).trim();
+        if (desc) h += '<details class="dx-desc"><summary>展开简介 ▾</summary><div class="dx-desc-body">' + dxEsc(desc) + '</div></details>';
+        h += '</div>';
+
+        box.className = 'detail-box dx-box';
+        box.innerHTML = h;
+        modal.style.display = 'flex';
+
+        var fb = box.querySelector('.dx-fav');
+        if (fb) fb.onclick = function (e) {
+            if (e.stopPropagation) e.stopPropagation();
+            try { toggleFav(id, e); } catch (err) {}
+            var v = false;
+            try { v = isFav(id); } catch (err) {}
+            fb.className = 'dx-fav' + (v ? ' on' : '');
+            fb.textContent = v ? '★ 已收藏' : '☆ 收藏';
+        };
+        var dc = box.querySelector('.dx-desc');
+        if (dc) dc.addEventListener('toggle', function () {
+            var sm = dc.querySelector('summary');
+            if (sm) sm.textContent = dc.open ? '收起简介 ▴' : '展开简介 ▾';
+        });
+    }
+
+    openDetail = function (id) {
+        dxRender(id);
+        try { markRecent(id); } catch (e) {}
+        if (!META.d) setTimeout(function () { dxRender(id); }, 1600);
+        if (!META.d) setTimeout(function () { dxRender(id); }, 3400);
+    };
+
+    /* ===== 9. 社团：点一下只看同社团的作品（不进标签云、不计入标签统计） ===== */
+    var circleSel = '';
+    function paintCircleChip() {
+        var cat = document.getElementById('categoryTags');
+        var old = document.getElementById('dxCircleChip');
+        if (!circleSel) {
+            if (old && old.parentNode) old.parentNode.removeChild(old);
+            return;
+        }
+        if (!cat) return;
+        if (old) { old.textContent = '🏷 社团：' + circleSel + ' ✕'; return; }
+        var b = document.createElement('button');
+        b.id = 'dxCircleChip';
+        b.type = 'button';
+        b.className = 'filter-btn dx-circle-chip';
+        b.textContent = '🏷 社团：' + circleSel + ' ✕';
+        b.onclick = function () {
+            circleSel = '';
+            currentPage = 1;
+            paintCircleChip();
+            applyFiltersAndRender();
+        };
+        cat.appendChild(b);
+    }
+    window.__dxCircle = function (name) {
+        circleSel = String(name || '');
+        try { closeDetail(); } catch (e) {}
+        currentPage = 1;
+        applyFiltersAndRender();
+        /* 不自动滚动：用户刚点的是列表里的卡片，关掉弹窗就停在原位置 */
+        try { paintCircleChip(); } catch (e) {}
+    };
+    var _applyCircle = applyFiltersAndRender;
+    applyFiltersAndRender = function () {
+        _applyCircle();
+        if (circleSel) {
+            filteredDataAll = filteredDataAll.filter(function (it) {
+                var s = (typeof siteInfo !== 'undefined' && siteInfo && siteInfo[it.id]) || {};
+                return String(s.c || '') === circleSel;
+            });
+            currentPage = 1;
+            renderPaginationAndList();
+        }
+        paintCircleChip();
+    };
+})();
+</script>
+
+<!-- ===== 2026-12-29 详情弹窗对齐 bwhy：封面大图 + 彩色字段行 + 简介折叠（只追加，不动原结构） ===== -->
+<style>
+.detail-box.dx-box { padding: 0; max-width: 520px; }
+.dx-close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 1px 5px rgba(0,0,0,.22); color: #475569; font-size: 1rem; line-height: 1; cursor: pointer; }
+.dx-close:hover { background: #fff; }
+.dx-hero { position: relative; width: 100%; height: 208px; background: #0f172a; border-radius: 14px 14px 0 0; overflow: hidden; }
+.dx-hero img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.dx-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(transparent, rgba(15,23,42,.6)); pointer-events: none; }
+.dx-body { padding: 14px 16px 18px; }
+.dx-nohero .dx-head { margin-top: 0; }
+.dx-head { display: flex; align-items: center; gap: 8px; margin: -26px 0 6px; position: relative; z-index: 2; }
+.dx-code { background: #2563eb; color: #fff; font-size: .78rem; font-weight: bold; letter-spacing: .3px; border-radius: 8px; padding: 5px 11px; cursor: pointer; box-shadow: 0 2px 8px rgba(37,99,235,.4); }
+.dx-fav { border: 1px solid #fbcfe8; background: #fff; color: #db2777; border-radius: 8px; padding: 4px 11px; font-size: .76rem; cursor: pointer; }
+.dx-fav.on { background: #db2777; border-color: #db2777; color: #fff; }
+.dx-hint { font-size: .7rem; color: #94a3b8; margin-bottom: 9px; }
+.dx-title { font-size: 1.06rem; font-weight: bold; color: #0f172a; line-height: 1.45; border-left: 3px solid #2563eb; padding-left: 8px; margin-bottom: 5px; word-break: break-word; }
+.dx-sub { font-size: .72rem; color: #94a3b8; margin: 0 0 13px 11px; }
+.dx-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
+.dx-lb { flex: 0 0 auto; font-size: .72rem; border-radius: 6px; padding: 2px 8px; font-weight: bold; }
+.dx-v { font-size: .75rem; border-radius: 6px; padding: 2px 9px; white-space: nowrap; }
+.lb-style { background: #ede9fe; color: #6d28d9; }
+.v-style { background: #faf5ff; color: #7c3aed; border: 1px solid #e9d5ff; }
+.v-plat { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; }
+.lb-ver { background: #d1fae5; color: #047857; }
+.v-ver { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.v-date { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+.lb-tag { background: #ffedd5; color: #c2410c; }
+.lb-circle { background: #fce7f3; color: #be185d; }
+.v-circle { background: #fdf2f8; color: #db2777; border: 1px solid #fbcfe8; cursor: pointer; }
+.v-circle:hover { background: #fbcfe8; }
+.dx-circle-chip { background: #fdf2f8 !important; color: #be185d !important; border: 1px solid #fbcfe8 !important; }
+.dx-tags { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 auto; min-width: 0; }
+.dx-tc { font-size: .72rem; background: #f1f5f9; color: #475569; border-radius: 6px; padding: 2px 7px; cursor: pointer; white-space: nowrap; }
+.dx-tc:hover { background: #dbeafe; color: #2563eb; }
+.dx-desc { margin-top: 13px; border-top: 1px dashed #e2e8f0; padding-top: 10px; }
+.dx-desc > summary { list-style: none; font-size: .78rem; color: #2563eb; cursor: pointer; user-select: none; }
+.dx-desc > summary::-webkit-details-marker { display: none; }
+.dx-desc-body { font-size: .82rem; color: #374151; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 34vh; overflow: auto; padding-right: 4px; }
+@media (max-width: 640px) {
+  .dx-hero { height: 170px; border-radius: 12px 12px 0 0; }
+  .dx-body { padding: 12px 12px 16px; }
+  .dx-title { font-size: 1rem; }
+  .dx-desc-body { max-height: 30vh; }
+}
+</style>
+
+
 </body>
 </html>
