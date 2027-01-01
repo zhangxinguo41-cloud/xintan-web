@@ -2344,6 +2344,19 @@
     }
     function dxQ(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
+    /* 简介里单独一行的图片/动图直链，直接渲染成图片显示 */
+    var DX_IMG_LINE = /^https?:\/\/[^\s"'<>]+\.(?:gif|jpe?g|png|webp)(?:\?[^\s"'<>]*)?$/i;
+    function dxDescHtml(text) {
+        return String(text == null ? '' : text).split('\n').map(function (ln) {
+            var t = ln.trim();
+            if (DX_IMG_LINE.test(t)) {
+                return '<img class="dx-inline-img" src="' + dxEsc(t) + '" loading="lazy" decoding="async"'
+                    + ' referrerpolicy="no-referrer" alt="" onclick="showCover(this.src)">';
+            }
+            return dxEsc(ln);
+        }).join('\n');
+    }
+
     function dxRender(id) {
         var item = null;
         for (var i = 0; i < gameData.length; i++) { if (gameData[i].id === id) { item = gameData[i]; break; } }
@@ -2403,7 +2416,7 @@
         h += '</div>';
         var desc = String(info.i || '').trim();
         if (!desc && info.u) desc = String(info.u).trim();
-        if (desc) h += '<details class="dx-desc" open><summary>游戏简介 ▾</summary><div class="dx-desc-body">' + dxEsc(desc) + '</div></details>';
+        if (desc) h += '<details class="dx-desc" open><summary>游戏简介 ▾</summary><div class="dx-desc-body">' + dxDescHtml(desc) + '</div></details>';
         h += '</div>';
 
         box.className = 'detail-box dx-box';
@@ -2519,6 +2532,7 @@
 .dx-desc > summary { list-style: none; font-size: .78rem; color: #2563eb; cursor: pointer; user-select: none; }
 .dx-desc > summary::-webkit-details-marker { display: none; }
 .dx-desc-body { font-size: .82rem; color: #374151; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin-top: 8px; max-height: 34vh; overflow: auto; padding-right: 4px; }
+.dx-inline-img { display: block; max-width: 100%; margin: 8px 0; border-radius: 8px; cursor: zoom-in; }
 @media (max-width: 640px) {
   .dx-hero { height: 170px; border-radius: 12px 12px 0 0; }
   .dx-body { padding: 12px 12px 16px; }
